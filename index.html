@@ -1771,6 +1771,66 @@
       text-align: center;
     }
     /* === [MOD-13.1 & MOD-13.2 END] === */
+    /* === [MOD-13.6 START] Crisp iPhone Topbar (Zero Blur/Haze, Zero Clipping) + 2nd Product UI === */
+    .topbar {
+      height: auto !important;
+      min-height: 54px !important;
+      padding: calc(env(safe-area-inset-top, 0px) + 6px) max(14px, env(safe-area-inset-right, 14px)) 8px max(14px, env(safe-area-inset-left, 14px)) !important;
+      background: #0d0d0f !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+      overflow: visible !important;
+      gap: 8px !important;
+    }
+    .btn-top-export {
+      box-shadow: none !important;
+      height: 32px !important;
+      padding: 0 11px !important;
+    }
+    .kd-hdr-shell {
+      overflow: visible !important;
+      max-width: calc(100vw - 196px) !important;
+    }
+    .app-shell:not(.in-studio) .kd-hdr-shell {
+      max-width: calc(100vw - 104px) !important;
+    }
+    .kd-hdr-icon-clip {
+      padding: 2px 4px 2px 8px !important;
+    }
+    .kd-second-box {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px dashed rgba(212, 175, 106, 0.30);
+      background: rgba(255, 255, 255, 0.025);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .kd-second-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .kd-second-name {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .kd-second-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    /* === [MOD-13.6 END] === */
   </style>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
@@ -1841,7 +1901,7 @@
       </div>
       <!-- === [MOD-12.1 END] === -->
       <div class="topbar-actions">
-        <span class="version-pill">v13.2</span>
+        <span class="version-pill">v13.4</span>
         <button type="button" class="btn-top-back" id="btnBackHome">
           <svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
           الرئيسية
@@ -1967,9 +2027,9 @@
             <div class="field">
               <div class="label-line"><span>محرك العزل</span></div>
               <select id="selEngine">
-                <option value="rmbg14_fp16" selected>المعالج المحلي الفائق — Ultra (مجاني — دقة عالية)</option>
-                <option value="rmbg14_q8">المعالج المحلي السريع — Lite (مجاني — خفيف)</option>
-                <option value="isnet_fp16">المعالج المحلي القياسي — Classic (مجاني)</option>
+                <option value="rmbg14_fp16" selected>المعالج المحلي الفائق — Ultra (دقة عالية)</option>
+                <option value="rmbg14_q8">المعالج المحلي السريع — Lite (سريع)</option>
+                <option value="isnet_fp16">المعالج المحلي القياسي — Classic</option>
                 <option value="fal_bria">المعالج السحابي الاحترافي — Pro Plus (أونلاين)</option>
                 <option value="fal_birefnet">المعالج السحابي المتقدم — Studio HD (أونلاين)</option>
                 <option value="removebg">المعالج السحابي الفوري — Express (أونلاين)</option>
@@ -1986,6 +2046,19 @@
               استخراج المنتج
             </button>
             <div class="status-box" id="statusBox"></div>
+            <!-- [MOD-13.6] Second Product Image (Optional) -->
+            <div class="kd-second-box">
+              <div class="kd-second-head">
+                <span>صورة منتج ثانية (اختياري)</span>
+                <span class="kd-second-name" id="secondFileName">غير مضافة</span>
+              </div>
+              <input type="file" id="fileInputSecond" accept="image/*" style="display:none;" />
+              <div class="kd-second-actions">
+                <button type="button" class="btn btn-secondary" id="btnPickSecond" style="height:36px;font-size:12px;">اختر الصورة الثانية</button>
+                <button type="button" class="btn btn-gold" id="btnExtractSecond" disabled style="height:36px;font-size:12px;">استخراج الثانية</button>
+              </div>
+              <button type="button" class="btn btn-secondary" id="btnClearSecond" style="display:none;height:34px;font-size:12px;color:#fca5a5;border-color:rgba(248,113,113,0.35);">إزالة الصورة الثانية</button>
+            </div>
           </div>
           <div class="tab-content" id="tab-adjust">
             <div class="sub-box">
@@ -2004,6 +2077,33 @@
                 <input type="range" id="rngEdgeClean" min="0" max="60" value="15" />
               </div>
               <button type="button" class="btn btn-secondary" id="btnCenterProduct">توسيط المنتج</button>
+            </div>
+            <!-- [MOD-13.6] Second Product Sliders -->
+            <div class="sub-box" id="secondAdjustBox" style="display:none;">
+              <div class="label-line" style="margin-bottom:6px;"><span style="color:#e5c88e;font-weight:800;">ضبط الصورة الثانية</span></div>
+              <div class="field-row">
+                <div class="field">
+                  <div class="label-line"><span>حجم الثانية</span><span class="label-val" id="scale2Val">72%</span></div>
+                  <input type="range" id="rngScale2" min="25" max="130" value="72" />
+                </div>
+                <div class="field">
+                  <div class="label-line"><span>طبقة الظهور</span></div>
+                  <select id="selLayer2" style="height:32px;font-size:12px;">
+                    <option value="back" selected>خلف الرئيسي</option>
+                    <option value="front">أمام الرئيسي</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <div class="label-line"><span>إزاحة أفقية (X)</span><span class="label-val" id="posX2Val">+195</span></div>
+                  <input type="range" id="rngPosX2" min="-420" max="420" value="195" />
+                </div>
+                <div class="field">
+                  <div class="label-line"><span>إزاحة عمودية (Y)</span><span class="label-val" id="posY2Val">+20</span></div>
+                  <input type="range" id="rngPosY2" min="-360" max="360" value="20" />
+                </div>
+              </div>
             </div>
             <div class="sub-box">
               <div class="label-line"><span>فرشاة التعديل اليدوي</span><span class="label-val" id="brushStateLabel">متوقف</span></div>
@@ -2417,6 +2517,17 @@
               </div>
               <div class="field-row">
                 <div class="field">
+                  <div class="label-line"><span>رفع / تنزيل النصوص</span><span class="label-val" id="textOffsetYVal">0px</span></div>
+                  <input type="range" id="rngTextOffsetY" min="-180" max="180" value="0" />
+                </div>
+                <div class="field">
+                  <div class="label-line"><span>المسافة بين العبارات</span><span class="label-val" id="textLineGapVal">0px</span></div>
+                  <input type="range" id="rngTextLineGap" min="-15" max="60" value="0" />
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary" id="btnResetTextPos" style="height:32px;font-size:11.5px;margin-bottom:6px;">إعادة ضبط موضع وتباعد النصوص</button>
+              <div class="field-row">
+                <div class="field">
                   <div class="label-line"><span>اسم المنتج</span><span class="label-val" id="titleSizeVal">46px</span></div>
                   <input type="range" id="rangeTitleSize" min="28" max="82" value="46" />
                 </div>
@@ -2500,6 +2611,7 @@
             <div class="field-row">
               <div class="field"><div class="label-line"><span>الموقع / الحساب</span></div><input type="text" id="inpWebsite" value="yourstore.iq" /></div>
               <div class="field"><div class="label-line"><span>رقم الهاتف</span></div><input type="text" id="inpPhone" value="0770 000 0000" /></div>
+              <div class="field"><div class="label-line"><span>رقم الهاتف الثاني (اختياري)</span></div><input type="text" id="inpPhone2" placeholder="0780 000 0000" value="" /></div>
             </div>
             <div class="field"><div class="label-line"><span>عبارة التوصيل / العنوان</span></div><input type="text" id="inpDelivery" value="التوصيل لجميع محافظات العراق" /></div>
             <!-- MOD-8.4: Optional Social Media Icons in Design -->
@@ -2842,6 +2954,17 @@
       brandTag: 'SONY',
       website: 'yourstore.iq',
       phone: '0770 000 0000',
+      phone2: '',
+      textOffsetY: 0,
+      textLineGap: 0,
+      secondFile: null,
+      secondImg: null,
+      secondCutoutCanvas: null,
+      secondTrimBox: null,
+      scale2: 0.72,
+      posX2: 195,
+      posY2: 20,
+      layer2: 'back',
       delivery: 'التوصيل لجميع محافظات العراق',
       logoDataUrl: '',
       logoImg: null,
@@ -2992,7 +3115,7 @@
     async function runFalAiOnFile(file, endpoint, apiKey) {
       const key = (apiKey || '').trim();
       if (!key) {
-        throw new Error('يرجى إدخال مفتاح الخدمة السحابية أولاً أو اختيار أحد المعالجات المحلية المجانية.');
+        throw new Error('يرجى إدخال مفتاح الخدمة السحابية أولاً أو اختيار أحد المعالجات المحلية.');
       }
       aiStatusTitle.textContent = 'جاري تجهيز الصورة وإرسالها للخادم...';
       aiStatusSub.textContent = endpoint.includes('bria') ? 'المعالج السحابي الاحترافي — Pro Plus' : 'المعالج السحابي المتقدم — Studio HD';
@@ -3059,8 +3182,8 @@
           aiProgressFill.style.width = pct + '%';
           aiStatusTitle.textContent = `جاري تحميل ملفات المعالج (${sizeLabel}) — ${pct}%`;
           aiStatusSub.textContent = IS_SECURE_ORIGIN
-            ? 'يُحفظ مرة واحدة في ذاكرة المتصفح'
-            : 'يعمل مباشرة داخل المتصفح';
+            ? ''
+            : '';
         }
       };
       const modelOpts = {
@@ -3505,8 +3628,61 @@
       } catch (e) {}
       return { cxNorm: 0.5, widthNorm: 0.62 };
     }
+    function getSecondProductSource() {
+      if (state.secondCutoutCanvas) {
+        return {
+          img: state.secondCutoutCanvas,
+          box: state.secondTrimBox || { x: 0, y: 0, w: state.secondCutoutCanvas.width, h: state.secondCutoutCanvas.height }
+        };
+      }
+      if (state.secondImg) {
+        return {
+          img: state.secondImg,
+          box: { x: 0, y: 0, w: state.secondImg.naturalWidth, h: state.secondImg.naturalHeight }
+        };
+      }
+      return null;
+    }
+    function drawSecondProductInBox(boxX, boxY, boxW, boxH, opts = {}) {
+      const src2 = getSecondProductSource();
+      if (!src2) return;
+      const fitPad = opts.fitPad || 0.86;
+      const fit = Math.min((boxW * fitPad) / src2.box.w, (boxH * fitPad) / src2.box.h) * (state.scale2 || 0.72);
+      const dw = src2.box.w * fit;
+      const dh = src2.box.h * fit;
+      const dx = boxX + (boxW - dw) / 2 + (state.posX2 || 0);
+      const dy = boxY + (boxH - dh) / 2 + (state.posY2 || 0);
+      ctx.save();
+      if (opts.clipPath) opts.clipPath();
+      if (state.shadow > 0) {
+        const s = (state.shadow / 100) * 0.85;
+        const darkBg = !!opts.darkBg;
+        const rgb = opts.shadowRGB || (darkBg ? '0,0,0' : '22,18,14');
+        const cx = dx + dw * 0.5;
+        const baseY = dy + dh * 0.985;
+        ctx.save();
+        const rx = Math.max(24, dw * 0.44);
+        const ry = Math.max(12, dh * 0.055);
+        ctx.translate(cx, baseY);
+        ctx.scale(1, ry / rx);
+        const g = ctx.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx);
+        g.addColorStop(0, `rgba(${rgb},${(s * (darkBg ? 0.42 : 0.16)).toFixed(3)})`);
+        g.addColorStop(1, `rgba(${rgb},0)`);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.drawImage(src2.img, src2.box.x, src2.box.y, src2.box.w, src2.box.h, dx, dy, dw, dh);
+      ctx.restore();
+    }
     function drawProductInBox(boxX, boxY, boxW, boxH, opts = {}) {
       const src = getProductSource();
+      const src2 = getSecondProductSource();
+      if (src2 && state.layer2 !== 'front') {
+        drawSecondProductInBox(boxX, boxY, boxW, boxH, opts);
+      }
       if (!src) {
         ctx.save();
         ctx.fillStyle = opts.placeholderColor || 'rgba(120,120,120,0.55)';
@@ -3606,6 +3782,7 @@
       ctx.drawImage(src.img, src.box.x, src.box.y, src.box.w, src.box.h, dx, dy, dw, dh);
       ctx.restore();
       state.lastDrawRect = { x: dx, y: dy, w: dw, h: dh, box: src.box };
+      if (src2 && state.layer2 === 'front') { drawSecondProductInBox(boxX, boxY, boxW, boxH, opts); }
     }
     /* === [MOD-7.2 END] === */
     /* === [MOD-7.3 START] Resizable Store Logo & Store Name Mark === */
@@ -3752,6 +3929,12 @@
     function footerPx(base = 22) {
       return Math.round((state.footerSize || 22) * (base / 22) * ((state.globalTextScale || 100) / 100));
     }
+    function getFormattedPhones() {
+      const p1 = String(state.phone || '').trim();
+      const p2 = String(state.phone2 || '').trim();
+      if (p1 && p2) return p1 + '  |  ' + p2;
+      return p1 || p2;
+    }
     function drawFooterRow(y, leftX, rightX, textColor, iconColor) {
       ctx.save();
       const fSize = footerPx(22);
@@ -3772,12 +3955,14 @@
         ctx.textAlign = 'left';
         ctx.fillText(state.website.trim(), leftCursor, y + 1, (rightX - leftX) * 0.34);
       }
-      if (state.phone.trim()) {
-        const cx = (leftX + rightX) / 2 + (socials.length > 1 ? 26 : 0);
-        const pw = Math.min((rightX - leftX) * 0.28, ctx.measureText(state.phone.trim()).width);
+      const _phones = getFormattedPhones();
+      if (_phones) {
+        const cx = (leftX + rightX) / 2 + (socials.length > 1 ? 22 : 0);
+        const maxPW = (rightX - leftX) * (state.phone2 && state.phone2.trim() ? 0.36 : 0.28);
+        const pw = Math.min(maxPW, ctx.measureText(_phones).width);
         drawMiniIcon('phone', cx - pw / 2 - iconR - 8, y, iconColor, iconR * 0.92);
         ctx.textAlign = 'center';
-        ctx.fillText(state.phone.trim(), cx + 6, y + 1, (rightX - leftX) * 0.28);
+        ctx.fillText(_phones, cx + 6, y + 1, maxPW);
       }
       if (state.delivery.trim()) {
         drawMiniIcon('truck', rightX - iconR - 2, y, iconColor, iconR * 1.04);
@@ -3835,7 +4020,8 @@
       }
       if (line) lines.push(line);
       lines.slice(0, maxLines).forEach((ln, idx) => {
-        ctx.fillText(ln, x, y + idx * lineH, maxW);
+        const _effLH = lineH + (Number(state.textLineGap) || 0) * 0.65;
+        ctx.fillText(ln, x, y + idx * _effLH, maxW);
       });
       return Math.min(lines.length, maxLines);
     }
@@ -3843,7 +4029,7 @@
       const list = getActivePromos();
       if (!list.length) return 0;
       const pSize = promoPx(baseSize);
-      const lineH = Math.round(pSize * 1.35);
+      const lineH = Math.round(pSize * 1.35 + (Number(state.textLineGap) || 0) * 0.75);
       ctx.save();
       ctx.font = `600 ${pSize}px Cairo, sans-serif`;
       ctx.fillStyle = color;
@@ -4268,9 +4454,9 @@
         if (!socials.length) { drawMiniIcon('globe', lx + iconR, midY, '#d4af6a', iconR); lx += iconR * 2 + 10; }
         ctx.textAlign = 'left'; ctx.fillText(state.website.trim(), lx, midY, boxW * 0.42);
       }
-      if (state.phone.trim()) {
+      if (getFormattedPhones()) {
         drawMiniIcon('phone', W - pad - 36, midY, '#d4af6a', iconR * 0.92);
-        ctx.textAlign = 'right'; ctx.fillText(state.phone.trim(), W - pad - 36 - iconR - 10, midY, boxW * 0.42);
+        ctx.textAlign = 'right'; ctx.fillText(getFormattedPhones(), W - pad - 36 - iconR - 10, midY, boxW * 0.42);
       }
       if (state.delivery.trim()) {
         ctx.font = `600 ${footerPx(20)}px Cairo, sans-serif`;
@@ -4490,9 +4676,9 @@
         ctx.fillStyle = leftTextCol; ctx.textAlign = 'left';
         ctx.fillText(state.website.trim(), lx, fy, splitX - lx - 16);
       }
-      if (state.phone.trim()) {
+      if (getFormattedPhones()) {
         ctx.fillStyle = cfg.rightInk; ctx.textAlign = 'right';
-        ctx.fillText(state.phone.trim(), W - pad, fy, W - splitX - pad * 2);
+        ctx.fillText(getFormattedPhones(), W - pad, fy, W - splitX - pad * 2);
       }
       ctx.restore();
     }
@@ -5056,7 +5242,33 @@
         state.lastDrawRect = { x: dx, y: dy, w: dw, h: dh, box };
         return;
       }
-      renderTemplateById(state.templateId, W, H);
+      const _dyTxt = Number(state.textOffsetY) || 0;
+      const _gapTxt = Number(state.textLineGap) || 0;
+      if (_dyTxt !== 0 || _gapTxt !== 0) {
+        const _origFillText = ctx.fillText.bind(ctx);
+        const _tTitle = String(state.title || '').trim();
+        const _tSub = String(state.subtitle || '').trim();
+        const _tPromos = getActivePromos();
+        ctx.fillText = function (text, x, y, maxW) {
+          const s = String(text || '').trim();
+          let yAdj = y;
+          if (s && _tTitle && (s === _tTitle || (_tTitle.length > 4 && _tTitle.includes(s) && s.length > 3))) {
+            yAdj = y + _dyTxt;
+          } else if (s && _tSub && (s === _tSub || (_tSub.length > 4 && _tSub.includes(s) && s.length > 3))) {
+            yAdj = y + _dyTxt + _gapTxt;
+          } else if (s && _tPromos.length && _tPromos.some((p) => p && (s.includes(p) || p.includes(s)))) {
+            yAdj = y + _dyTxt + _gapTxt * 2;
+          }
+          return maxW !== undefined ? _origFillText(text, x, yAdj, maxW) : _origFillText(text, x, yAdj);
+        };
+        try {
+          renderTemplateById(state.templateId, W, H);
+        } finally {
+          ctx.fillText = _origFillText;
+        }
+      } else {
+        renderTemplateById(state.templateId, W, H);
+      }
     }
     function drawEmpty(W, H, msg) {
       ctx.fillStyle = '#0e121b';
@@ -5470,6 +5682,7 @@
       ['inpBrandTag', 'brandTag'],
       ['inpWebsite', 'website'],
       ['inpPhone', 'phone'],
+      ['inpPhone2', 'phone2'],
       ['inpDelivery', 'delivery']
     ];
     storeBindings.forEach(([id, key]) => {
@@ -6186,6 +6399,133 @@
     }
     /* === [MOD-13.1 & MOD-13.2 END] === */
     // Init
+    /* === [MOD-13.6 START] Second Product Image + Text Offset & Line Spacing Wiring === */
+    (function wireMod136() {
+      const fIn2 = document.getElementById('fileInputSecond');
+      const btnPick2 = document.getElementById('btnPickSecond');
+      const btnExt2 = document.getElementById('btnExtractSecond');
+      const btnClr2 = document.getElementById('btnClearSecond');
+      const lblName2 = document.getElementById('secondFileName');
+      const adjBox2 = document.getElementById('secondAdjustBox');
+      function computeTrimBoxSimple(canvas) {
+        const w = canvas.width, h = canvas.height;
+        const c = canvas.getContext('2d');
+        const d = c.getImageData(0, 0, w, h).data;
+        let minX = w, minY = h, maxX = 0, maxY = 0, found = false;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            if (d[(y * w + x) * 4 + 3] > 12) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+              found = true;
+            }
+          }
+        }
+        return found ? { x: minX, y: minY, w: Math.max(1, maxX - minX + 1), h: Math.max(1, maxY - minY + 1) } : { x: 0, y: 0, w, h };
+      }
+      if (btnPick2 && fIn2) {
+        btnPick2.addEventListener('click', () => fIn2.click());
+        fIn2.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          state.secondFile = file;
+          state.secondCutoutCanvas = null;
+          state.secondTrimBox = null;
+          const img = new Image();
+          img.onload = () => {
+            state.secondImg = img;
+            if (lblName2) lblName2.textContent = file.name;
+            if (btnExt2) btnExt2.disabled = false;
+            if (btnClr2) btnClr2.style.display = 'inline-flex';
+            if (adjBox2) adjBox2.style.display = 'block';
+            renderCanvas();
+          };
+          img.src = URL.createObjectURL(file);
+        });
+      }
+      if (btnExt2) {
+        btnExt2.addEventListener('click', async () => {
+          if (!state.secondFile || state.isBusy) return;
+          state.isBusy = true;
+          btnExt2.disabled = true;
+          clearStatus();
+          aiOverlay.classList.add('show');
+          aiProgressFill.style.width = '6%';
+          try {
+            let result;
+            if (state.engine === 'fal_bria') {
+              result = await runFalAiOnFile(state.secondFile, 'fal-ai/bria/background/remove', state.falKey);
+            } else if (state.engine === 'fal_birefnet') {
+              result = await runFalAiOnFile(state.secondFile, 'fal-ai/birefnet/v2', state.falKey);
+            } else if (state.engine === 'rmbg14_q8') {
+              result = await runRmbg14OnFile(state.secondFile, 'q8');
+            } else if (state.engine === 'rmbg14_fp16') {
+              result = await runRmbg14OnFile(state.secondFile, 'fp16');
+            } else if (state.engine === 'isnet_fp16') {
+              result = await runIsnetFp16OnFile(state.secondFile);
+            } else {
+              result = await runRemoveBgApiOnFile(state.secondFile, state.removeBgKey);
+            }
+            state.secondCutoutCanvas = result.canvas;
+            state.secondTrimBox = computeTrimBoxSimple(result.canvas);
+            setStatus('تم استخراج الصورة الثانية', 'ok');
+            renderCanvas();
+          } catch (err) {
+            setStatus('تعذر عزل الصورة الثانية: ' + (err && err.message ? err.message : String(err)), 'err');
+          } finally {
+            state.isBusy = false;
+            btnExt2.disabled = false;
+            aiOverlay.classList.remove('show');
+          }
+        });
+      }
+      if (btnClr2) {
+        btnClr2.addEventListener('click', () => {
+          state.secondFile = null;
+          state.secondImg = null;
+          state.secondCutoutCanvas = null;
+          state.secondTrimBox = null;
+          if (fIn2) fIn2.value = '';
+          if (lblName2) lblName2.textContent = 'غير مضافة';
+          if (btnExt2) btnExt2.disabled = true;
+          btnClr2.style.display = 'none';
+          if (adjBox2) adjBox2.style.display = 'none';
+          renderCanvas();
+        });
+      }
+      const rS2 = document.getElementById('rngScale2');
+      const rX2 = document.getElementById('rngPosX2');
+      const rY2 = document.getElementById('rngPosY2');
+      const sL2 = document.getElementById('selLayer2');
+      if (rS2) rS2.addEventListener('input', () => { state.scale2 = Number(rS2.value) / 100; document.getElementById('scale2Val').textContent = rS2.value + '%'; renderCanvas(); });
+      if (rX2) rX2.addEventListener('input', () => { state.posX2 = Number(rX2.value); document.getElementById('posX2Val').textContent = (Number(rX2.value) > 0 ? '+' : '') + rX2.value; renderCanvas(); });
+      if (rY2) rY2.addEventListener('input', () => { state.posY2 = Number(rY2.value); document.getElementById('posY2Val').textContent = (Number(rY2.value) > 0 ? '+' : '') + rY2.value; renderCanvas(); });
+      if (sL2) sL2.addEventListener('change', () => { state.layer2 = sL2.value; renderCanvas(); });
+      const rTO = document.getElementById('rngTextOffsetY');
+      const rTG = document.getElementById('rngTextLineGap');
+      const bRT = document.getElementById('btnResetTextPos');
+      if (rTO) rTO.addEventListener('input', () => {
+        state.textOffsetY = Number(rTO.value);
+        document.getElementById('textOffsetYVal').textContent = (state.textOffsetY > 0 ? '+' : '') + state.textOffsetY + 'px';
+        renderCanvas();
+      });
+      if (rTG) rTG.addEventListener('input', () => {
+        state.textLineGap = Number(rTG.value);
+        document.getElementById('textLineGapVal').textContent = (state.textLineGap > 0 ? '+' : '') + state.textLineGap + 'px';
+        renderCanvas();
+      });
+      if (bRT) bRT.addEventListener('click', () => {
+        state.textOffsetY = 0; state.textLineGap = 0;
+        if (rTO) rTO.value = 0;
+        if (rTG) rTG.value = 0;
+        document.getElementById('textOffsetYVal').textContent = '0px';
+        document.getElementById('textLineGapVal').textContent = '0px';
+        renderCanvas();
+      });
+    })();
+    /* === [MOD-13.6 END] === */
     runKadroSplash();
     await loadStoreProfile();
     updateEngineUI();
@@ -6195,12 +6535,6 @@
       renderCanvas();
     }
   </script>
-<script>
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js').catch(function () {});
-  });
-}
-</script>
+<script>if('serviceWorker' in navigator && location.protocol === 'https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}</script>
 </body>
 </html>
