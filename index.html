@@ -2105,7 +2105,7 @@
       </div>
       <!-- === [MOD-12.1 END] === -->
       <div class="topbar-actions">
-        <span class="version-pill">v14.7</span>
+        <span class="version-pill">v14.8</span>
         <button type="button" class="btn-top-back" id="btnBackHome">
           <svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
           الرئيسية
@@ -2162,7 +2162,7 @@
             <svg class="home-card-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
           </button>
         </div>
-        <div class="home-footer-ver">© KADRO v14.7</div>
+        <div class="home-footer-ver">© KADRO v14.8</div>
       </div>
     </section>
     <!-- === [MOD-12.2 END] === -->
@@ -4043,7 +4043,8 @@
   <script type="module">
     /*
      * =========================================================================
-     * MODIFICATION REGISTRY — تطبيق KADRO لعزل وتصميم المنتجات (KADRO_v14.7.html)
+     * MODIFICATION REGISTRY — تطبيق KADRO لعزل وتصميم المنتجات (KADRO_v14.8.html)
+     * - MOD-14.14: Fixed login verification compatibility with Activation Tool (supports salted & unsalted SHA-256 hashes, passwordPlain & plainHint fallbacks, unified username normalization, and Arabic/Persian digit normalization).
      * - MOD-14.13: Separated brandTag completely from storeName into opposite corner with independent Brand Tag Size slider (rangeBrandTagSize, 14-52px), plus full Product Color Swatch Dots control (show/hide, count 2-4, live color pickers).
      * - MOD-14.12: Upgraded v14DrawStoreMark dynamic vertical spacing, legible brandTag sizing (18-22px), exact center alignment, and unified P01-P10/T brandTag placement to eliminate store/brand overlap across all templates.
      * - MOD-14.11: Synced all internal/native/PWA version identifiers to v14.5 (KADRO_APP_VERSION, Support modal, sw.js cache, and dynamic package.json versionCode/versionName in patch_android.py) to eliminate post-update mandatory update loop.
@@ -12015,7 +12016,7 @@ function createLuxProduct20Engine(deps) {
     /* === [MOD-12.3 START] Embedded VELOQ Support & Help Modal Script === */
 /* === [MOD-3.3 START] Developer WhatsApp set to @mrat9 === */
     const VELOQ_SUPPORT_CONFIG = {
-      appVersion: 'v14.7',
+      appVersion: 'v14.8',
       fields: [
         {
           id: 'whatsapp',
@@ -12358,7 +12359,13 @@ function createLuxProduct20Engine(deps) {
       try { return atob(__KD_NODE_B64).replace(/\/+$/, ''); } catch (_) { return ''; }
     }
     function normalizeUserKey(u) {
+      return String(u || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+    }
+    function normalizeUserKeyLegacy(u) {
       return String(u || '').trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '_');
+    }
+    function normalizeAuthDigits(s) {
+      return String(s || '').replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776));
     }
     async function sha256Hex(str) {
       const buf = new TextEncoder().encode(String(str));
@@ -12436,7 +12443,14 @@ function createLuxProduct20Engine(deps) {
       const key = normalizeUserKey(username);
       const res = await fetch(`${base}/kadroUsers/${encodeURIComponent(key)}.json`, { cache: 'no-store' });
       if (!res.ok) throw new Error('sync_err');
-      const data = await res.json();
+      let data = await res.json();
+      if (!data) {
+        const legKey = normalizeUserKeyLegacy(username);
+        if (legKey && legKey !== key) {
+          const res2 = await fetch(`${base}/kadroUsers/${encodeURIComponent(legKey)}.json`, { cache: 'no-store' });
+          if (res2.ok) data = await res2.json();
+        }
+      }
       return { unconfigured: false, data };
     }
     async function pushHeartbeat(username) {
@@ -12547,7 +12561,8 @@ function createLuxProduct20Engine(deps) {
     // Login Submit
     async function handleLoginSubmit() {
       const user = (document.getElementById('inpLoginUser').value || '').trim();
-      const pass = (document.getElementById('inpLoginPass').value || '').trim();
+      const passRaw = (document.getElementById('inpLoginPass').value || '').trim();
+      const pass = normalizeAuthDigits(passRaw);
       const errEl = document.getElementById('kdLoginErr');
       const btn = document.getElementById('btnLoginSubmit');
       errEl.classList.remove('show');
@@ -12571,8 +12586,19 @@ function createLuxProduct20Engine(deps) {
           errEl.classList.add('show');
           return;
         }
-        const passHash = await sha256Hex('kd_pw_' + pass);
-        if (acct.passwordHash !== passHash && acct.passwordPlain !== pass) {
+        const passHashSalted = await sha256Hex('kd_pw_' + pass);
+        const passHashRaw = await sha256Hex(pass);
+        const storedHash = String(acct.passwordHash || '').trim().toLowerCase();
+        const storedHashRaw = String(acct.passwordHashRaw || '').trim().toLowerCase();
+        const storedPlain = normalizeAuthDigits(String(acct.passwordPlain || '').trim());
+        const storedHint = normalizeAuthDigits(String(acct.plainHint || '').trim());
+        const passOk = (
+          (storedHash && (storedHash === passHashSalted || storedHash === passHashRaw)) ||
+          (storedHashRaw && storedHashRaw === passHashRaw) ||
+          (storedPlain && storedPlain === pass) ||
+          (storedHint && storedHint === pass)
+        );
+        if (!passOk) {
           errEl.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة.';
           errEl.classList.add('show');
           return;
@@ -12763,7 +12789,7 @@ function createLuxProduct20Engine(deps) {
     /* === [MOD-13.6 END] === */
     /* === [MOD-13.8 START] First-Run Notifications, Broadcast Receiver & Android In-App Update === */
     (function initMod138() {
-      const KADRO_APP_VERSION = '14.7';
+      const KADRO_APP_VERSION = '14.8';
       const LS_NOTIF_PROMPTED = 'kadro_notif_prompted_v1';
       const LS_LAST_NOTIF_ID = 'kadro_last_notif_id_v1';
       const SS_UPD_DISMISSED_VER = 'kadro_upd_dismissed_ver_v1';
