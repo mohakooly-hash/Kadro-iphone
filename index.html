@@ -2105,7 +2105,7 @@
       </div>
       <!-- === [MOD-12.1 END] === -->
       <div class="topbar-actions">
-        <span class="version-pill">v14.8</span>
+        <span class="version-pill">v14.9</span>
         <button type="button" class="btn-top-back" id="btnBackHome">
           <svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
           الرئيسية
@@ -2162,7 +2162,7 @@
             <svg class="home-card-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
           </button>
         </div>
-        <div class="home-footer-ver">© KADRO v14.8</div>
+        <div class="home-footer-ver">© KADRO v14.9</div>
       </div>
     </section>
     <!-- === [MOD-12.2 END] === -->
@@ -4043,7 +4043,8 @@
   <script type="module">
     /*
      * =========================================================================
-     * MODIFICATION REGISTRY — تطبيق KADRO لعزل وتصميم المنتجات (KADRO_v14.8.html)
+     * MODIFICATION REGISTRY — تطبيق KADRO لعزل وتصميم المنتجات (KADRO_v14.9.html)
+     * - MOD-14.15: Hardened image cutout engine (forced stable WASM, zero-distortion direct float-to-canvas mask scaling eliminating uint8 wrap & multi-channel stride corruption, tensor disposal, automatic fallback on failure, and non-destructive de-fringe with brush cache invalidation).
      * - MOD-14.14: Fixed login verification compatibility with Activation Tool (supports salted & unsalted SHA-256 hashes, passwordPlain & plainHint fallbacks, unified username normalization, and Arabic/Persian digit normalization).
      * - MOD-14.13: Separated brandTag completely from storeName into opposite corner with independent Brand Tag Size slider (rangeBrandTagSize, 14-52px), plus full Product Color Swatch Dots control (show/hide, count 2-4, live color pickers).
      * - MOD-14.12: Upgraded v14DrawStoreMark dynamic vertical spacing, legible brandTag sizing (18-22px), exact center alignment, and unified P01-P10/T brandTag placement to eliminate store/brand overlap across all templates.
@@ -4431,31 +4432,17 @@
           const pct = Math.min(92, Math.max(8, Math.round(p.progress)));
           aiProgressFill.style.width = pct + '%';
           aiStatusTitle.textContent = `جاري تحميل ملفات المعالج (${sizeLabel}) — ${pct}%`;
-          aiStatusSub.textContent = IS_SECURE_ORIGIN
-            ? ''
-            : '';
+          aiStatusSub.textContent = '';
         }
       };
+      // MOD-14.15: Force stable WASM execution (avoids WebGPU inference crashes & garbled tensors on mobile/Android WebView)
       const modelOpts = {
         config: { model_type: 'custom' },
-        dtype: dtype, // 'q8' -> onnx/model_quantized.onnx (42.3MB), 'fp16' -> onnx/model_fp16.onnx (84.1MB)
+        dtype: dtype,
         device: 'wasm',
         progress_callback: onProgress
       };
-      let model;
-      if (!IS_IOS && navigator.gpu && dtype === 'fp16') {
-        try {
-          const adapter = await navigator.gpu.requestAdapter();
-          if (adapter) {
-            model = await AutoModel.from_pretrained('briaai/RMBG-1.4', { ...modelOpts, device: 'webgpu' });
-          }
-        } catch (gpuErr) {
-          console.warn('WebGPU fallback to WASM:', gpuErr);
-        }
-      }
-      if (!model) {
-        model = await AutoModel.from_pretrained('briaai/RMBG-1.4', modelOpts);
-      }
+      const model = await AutoModel.from_pretrained('briaai/RMBG-1.4', modelOpts);
       const processor = await AutoProcessor.from_pretrained('briaai/RMBG-1.4', {
         config: {
           do_normalize: true,
@@ -4473,32 +4460,100 @@
       rmbgCacheByDtype[dtype] = { model, processor, RawImage };
       return rmbgCacheByDtype[dtype];
     }
-    async function runRmbg14OnFile(file, dtype = 'q8') {
+    async function runRmbg14Core(file, dtype = 'q8') {
       const { model, processor, RawImage } = await getRmbg14(dtype);
       aiStatusTitle.textContent = 'جاري تحليل تفاصيل المنتج...';
       aiStatusSub.textContent = 'فصل المنتج عن الخلفية';
       aiProgressFill.style.width = '76%';
-      const prepared = await prepareWorkingImage(file, IS_IOS ? 1280 : 1600);
+      const prepared = await prepareWorkingImage(file, IS_IOS ? 1280 : 1500);
       const image = await RawImage.fromURL(prepared.dataUrl);
-      const { pixel_values } = await processor(image);
-      const { output } = await model({ input: pixel_values });
-      aiProgressFill.style.width = '94%';
-      const maskTensor = output[0].mul(255).to('uint8');
-      const mask = await RawImage.fromTensor(maskTensor).resize(image.width, image.height);
-      const c = document.createElement('canvas');
-      c.width = image.width;
-      c.height = image.height;
-      const cCtx = c.getContext('2d');
-      cCtx.drawImage(image.toCanvas(), 0, 0);
-      const px = cCtx.getImageData(0, 0, image.width, image.height);
-      const maskAlpha = new Uint8ClampedArray(image.width * image.height);
-      for (let i = 0; i < maskAlpha.length; i++) {
-        const a = mask.data[i];
-        maskAlpha[i] = a;
-        px.data[i * 4 + 3] = a;
+      let pixel_values = null;
+      let output = null;
+      try {
+        const procOut = await processor(image);
+        pixel_values = procOut.pixel_values;
+        const modOut = await model({ input: pixel_values });
+        output = modOut.output;
+        aiProgressFill.style.width = '94%';
+        // MOD-14.15: Direct float-tensor -> clamped canvas mask scaling (immune to uint8 wrap-around & multi-channel stride bugs)
+        const dims = output.dims || [];
+        const maskH = dims.length >= 2 ? dims[dims.length - 2] : 1024;
+        const maskW = dims.length >= 1 ? dims[dims.length - 1] : 1024;
+        const rawData = output.data;
+        const totalMaskPx = maskW * maskH;
+        let minV = Infinity, maxV = -Infinity;
+        for (let i = 0; i < totalMaskPx; i++) {
+          const v = rawData[i];
+          if (v < minV) minV = v;
+          if (v > maxV) maxV = v;
+        }
+        const needNorm = (minV < -0.05 || maxV > 1.05);
+        const span = Math.max(1e-6, maxV - minV);
+        const mCanvas = document.createElement('canvas');
+        mCanvas.width = maskW;
+        mCanvas.height = maskH;
+        const mCtx = mCanvas.getContext('2d');
+        const mImg = mCtx.createImageData(maskW, maskH);
+        const md = mImg.data;
+        for (let i = 0; i < totalMaskPx; i++) {
+          const norm = needNorm ? ((rawData[i] - minV) / span) : rawData[i];
+          const a = norm <= 0 ? 0 : (norm >= 1 ? 255 : Math.round(norm * 255));
+          const o = i * 4;
+          md[o] = a; md[o + 1] = a; md[o + 2] = a; md[o + 3] = 255;
+        }
+        mCtx.putImageData(mImg, 0, 0);
+        // Scale mask smoothly onto exact prepared image dimensions
+        const smCanvas = document.createElement('canvas');
+        smCanvas.width = prepared.width;
+        smCanvas.height = prepared.height;
+        const smCtx = smCanvas.getContext('2d');
+        smCtx.imageSmoothingEnabled = true;
+        smCtx.imageSmoothingQuality = 'high';
+        smCtx.drawImage(mCanvas, 0, 0, prepared.width, prepared.height);
+        const smData = smCtx.getImageData(0, 0, prepared.width, prepared.height).data;
+        // Apply clean alpha mask directly onto prepared.canvas
+        const c = document.createElement('canvas');
+        c.width = prepared.width;
+        c.height = prepared.height;
+        const cCtx = c.getContext('2d');
+        cCtx.drawImage(prepared.canvas, 0, 0);
+        const px = cCtx.getImageData(0, 0, prepared.width, prepared.height);
+        const maskAlpha = new Uint8ClampedArray(prepared.width * prepared.height);
+        for (let i = 0; i < maskAlpha.length; i++) {
+          const a = smData[i * 4];
+          maskAlpha[i] = a;
+          px.data[i * 4 + 3] = a;
+        }
+        cCtx.putImageData(px, 0, 0);
+        return { canvas: c, maskAlpha };
+      } catch (err) {
+        rmbgCacheByDtype[dtype] = null;
+        throw err;
+      } finally {
+        try { if (pixel_values && typeof pixel_values.dispose === 'function') pixel_values.dispose(); } catch (_) {}
+        try { if (output && typeof output.dispose === 'function') output.dispose(); } catch (_) {}
       }
-      cCtx.putImageData(px, 0, 0);
-      return { canvas: c, maskAlpha };
+    }
+    async function runRmbg14OnFile(file, dtype = 'q8') {
+      try {
+        return await runRmbg14Core(file, dtype);
+      } catch (err1) {
+        console.warn('RMBG-1.4 primary attempt failed, attempting safe fallback:', err1);
+        if (dtype === 'fp16') {
+          try {
+            aiStatusTitle.textContent = 'جاري إعادة المحاولة بالوضع المستقر...';
+            return await runRmbg14Core(file, 'q8');
+          } catch (err2) {
+            console.warn('RMBG-1.4 q8 fallback failed, switching to ISNet:', err2);
+          }
+        }
+        try {
+          aiStatusTitle.textContent = 'جاري التبديل للمعالج الاحتياطي...';
+          return await runIsnetFp16OnFile(file);
+        } catch (err3) {
+          throw err1;
+        }
+      }
     }
     /* === [MOD-4.1 END] === */
     async function runIsnetFp16OnFile(file) {
@@ -4626,6 +4681,7 @@
         oCtx.putImageData(px, 0, 0);
       }
       state.editCutoutCanvas = out;
+      if (window.__kadroResetDefringeCache) window.__kadroResetDefringeCache();
       state.trimBox = computeTrimBox(out);
     }
     function computeTrimBox(canvas) {
@@ -4703,6 +4759,7 @@
         eCtx.drawImage(state.originalImg, 0, 0, state.editCutoutCanvas.width, state.editCutoutCanvas.height);
       }
       eCtx.restore();
+      if (window.__kadroResetDefringeCache) window.__kadroResetDefringeCache();
       renderCanvas();
     }
     function onPointerDown(e) {
@@ -6879,6 +6936,7 @@ const renderV14Template = (function() {
   // Live flat-lay product renderer with 3-layer realistic shadow + scale/pos/shadow controls
   // === [MOD-14.10 START] Automatic Cutout Edge De-Fringe Cache (Eliminates White Halo Edges) ===
   let _v14DefringeSrc = null, _v14DefringeCanvas = null;
+  window.__kadroResetDefringeCache = () => { _v14DefringeSrc = null; _v14DefringeCanvas = null; };
   function v14GetCleanProductImg(src) {
     if (!src || !src.isCutout || !src.img) return src ? src.img : null;
     if (_v14DefringeSrc === src.img && _v14DefringeCanvas) return _v14DefringeCanvas;
@@ -6892,29 +6950,15 @@ const renderV14Template = (function() {
       octx.drawImage(src.img, 0, 0);
       const imgData = octx.getImageData(0, 0, w, h);
       const d = imgData.data;
-      // Pass 1: Clean semi-transparent white studio halo + 1px pure-white studio residue touching transparency
-      for (let y = 1; y < h - 1; y++) {
-        const row = y * w;
-        for (let x = 1; x < w - 1; x++) {
-          const i = (row + x) * 4;
-          const a = d[i + 3];
-          if (a === 0) continue;
-          const r = d[i], g = d[i + 1], b = d[i + 2];
-          const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
-          const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
-          const sat = mx - mn;
-          const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-          if (a < 238 && luma > 205 && sat < 28) {
-            d[i + 3] = Math.round(a * 0.22);
-          } else if (luma > 236 && sat < 14) {
-            const nUp = d[((y - 1) * w + x) * 4 + 3];
-            const nDn = d[((y + 1) * w + x) * 4 + 3];
-            const nLt = d[(row + x - 1) * 4 + 3];
-            const nRt = d[(row + x + 1) * 4 + 3];
-            if (nUp < 16 || nDn < 16 || nLt < 16 || nRt < 16) {
-              d[i + 3] = Math.round(a * 0.15);
-            }
-          }
+      // MOD-14.15: Gentle semi-transparent white halo softening ONLY (never touches opaque white products)
+      for (let i = 0; i < d.length; i += 4) {
+        const a = d[i + 3];
+        if (a === 0 || a >= 175) continue;
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+        const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+        if (mx - mn < 20 && (0.299 * r + 0.587 * g + 0.114 * b) > 225) {
+          d[i + 3] = Math.round(a * 0.38);
         }
       }
       octx.putImageData(imgData, 0, 0);
@@ -11574,6 +11618,7 @@ function createLuxProduct20Engine(deps) {
     btnUndoBrush.addEventListener('click', () => {
       if (!state.undoStack.length) return;
       state.editCutoutCanvas = state.undoStack.pop();
+      if (window.__kadroResetDefringeCache) window.__kadroResetDefringeCache();
       btnUndoBrush.disabled = state.undoStack.length === 0;
       renderCanvas();
     });
@@ -12016,7 +12061,7 @@ function createLuxProduct20Engine(deps) {
     /* === [MOD-12.3 START] Embedded VELOQ Support & Help Modal Script === */
 /* === [MOD-3.3 START] Developer WhatsApp set to @mrat9 === */
     const VELOQ_SUPPORT_CONFIG = {
-      appVersion: 'v14.8',
+      appVersion: 'v14.9',
       fields: [
         {
           id: 'whatsapp',
@@ -12789,7 +12834,7 @@ function createLuxProduct20Engine(deps) {
     /* === [MOD-13.6 END] === */
     /* === [MOD-13.8 START] First-Run Notifications, Broadcast Receiver & Android In-App Update === */
     (function initMod138() {
-      const KADRO_APP_VERSION = '14.8';
+      const KADRO_APP_VERSION = '14.9';
       const LS_NOTIF_PROMPTED = 'kadro_notif_prompted_v1';
       const LS_LAST_NOTIF_ID = 'kadro_last_notif_id_v1';
       const SS_UPD_DISMISSED_VER = 'kadro_upd_dismissed_ver_v1';
