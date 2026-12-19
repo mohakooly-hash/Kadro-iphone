@@ -2105,7 +2105,7 @@
       </div>
       <!-- === [MOD-12.1 END] === -->
       <div class="topbar-actions">
-        <span class="version-pill">v14.4</span>
+        <span class="version-pill">v14.5</span>
         <button type="button" class="btn-top-back" id="btnBackHome">
           <svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
           الرئيسية
@@ -2162,7 +2162,7 @@
             <svg class="home-card-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
           </button>
         </div>
-        <div class="home-footer-ver">© KADRO v14.4</div>
+        <div class="home-footer-ver">© KADRO v14.5</div>
       </div>
     </section>
     <!-- === [MOD-12.2 END] === -->
@@ -4019,7 +4019,8 @@
   <script type="module">
     /*
      * =========================================================================
-     * MODIFICATION REGISTRY — تطبيق KADRO لعزل وتصميم المنتجات (KADRO_v14.3.html)
+     * MODIFICATION REGISTRY — تطبيق KADRO لعزل وتصميم المنتجات (KADRO_v14.5.html)
+     * - MOD-14.11: Synced all internal/native/PWA version identifiers to v14.5 (KADRO_APP_VERSION, Support modal, sw.js cache, and dynamic package.json versionCode/versionName in patch_android.py) to eliminate post-update mandatory update loop.
      * - MOD-14.9: Added horizontal text offset slider (textOffsetX) across all 141 templates, eliminated double-offset bug, and rebuilt all 18 vertical-column/side-card templates with precision inner margins, dynamic vertical flow, and card clipping (fixing H14 & all vertical layouts).
  * - MOD-14.8: Full text slider wiring (all 9 sliders), smart centered/adaptive price boxes & capsules, clean footer formatting, P2/P4 live text, empty badge/price guards, live watermarks, and 4:5 anchoring across all 90 templates.
  * - MOD-14.5: Locked template grid cards to minmax(0,1fr) with zero horizontal expansion/scrolling on mobile.
@@ -9146,14 +9147,11 @@ function createTechModern20Engine(deps) {
     v14FormatFooter, v14DrawFooterLine, v14DrawBadge,
     v14DrawPrice, v14DrawPriceBox, v14DrawPriceCapsule
   } = deps;
-
   let W = 1080, H = 1080;
-
   function rrect(x, y, w, h, r) {
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, r);
   }
-
   // Split title cleanly into 2 visual halves for two-tone tech headline (e.g. "SONY WH-1000" + "XM5 PRO")
   function splitTwoTone(str) {
     const words = String(str || '').trim().split(/\s+/).filter(Boolean);
@@ -9161,7 +9159,6 @@ function createTechModern20Engine(deps) {
     const mid = Math.ceil(words.length / 2);
     return [words.slice(0, mid).join(' '), words.slice(mid).join(' ')];
   }
-
   // Draw two-tone centered headline (first part ink, second part vibrant accent!)
   function drawTwoToneTitle(cx, y, titleStr, fontStr, inkCol, accentCol, maxW) {
     const t = String(titleStr || '').trim();
@@ -9202,7 +9199,6 @@ function createTechModern20Engine(deps) {
     }
     ctx.restore();
   }
-
   // Signature 3-Column Feature Strip with Vertical Hairlines & Micro-Pills (WM101 / SSD 1TB style)
   function drawSpecColumns(y, promos, opts = {}) {
     const arr = (promos || []).filter(Boolean).slice(0, 3);
@@ -9240,7 +9236,6 @@ function createTechModern20Engine(deps) {
     }
     ctx.restore();
   }
-
   // Signature 3-Pill Feature Row (2 soft pills + 1 glowing accent pill — Eufy style)
   function drawFeaturePillsRow(y, promos, opts = {}) {
     const arr = (promos || []).filter(Boolean).slice(0, 3);
@@ -9278,7 +9273,6 @@ function createTechModern20Engine(deps) {
     }
     ctx.restore();
   }
-
   // Iconic Dark Glossy Price Capsule with Glowing Indicator Dot + Inset Price Pill (WM101 / SSD 1TB signature!)
   function drawGlossyPriceBar(cx, y, d, opts = {}) {
     const pTxt = String(d.price || '').trim();
@@ -9301,7 +9295,6 @@ function createTechModern20Engine(deps) {
     ctx.fill();
     ctx.shadowColor = 'transparent';
     if (o.border) { ctx.strokeStyle = o.border; ctx.lineWidth = 1.4; ctx.stroke(); }
-
     // Glowing indicator dot on right
     const dotX = bx + barW - 44;
     const dotY = y;
@@ -9314,7 +9307,6 @@ function createTechModern20Engine(deps) {
     ctx.fillStyle = '#FFFFFF';
     ctx.beginPath(); ctx.arc(dotX, dotY, 5.5, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-
     // Label + delivery subtext next to dot (RTL right-aligned)
     const lblX = dotX - 28;
     ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
@@ -9326,7 +9318,6 @@ function createTechModern20Engine(deps) {
       ctx.fillStyle = o.subColor || 'rgba(255,255,255,0.62)';
       ctx.fillText(d.delivery, lblX, y + 14, 240);
     }
-
     // Inset Price Pill on left side of bar
     const insetH = barH - 22;
     const pFont = v14Font(o.priceFont || '800 28px "Cairo", sans-serif', 'price');
@@ -9340,7 +9331,6 @@ function createTechModern20Engine(deps) {
     ctx.fill();
     ctx.strokeStyle = o.insetBorder || 'rgba(255,255,255,0.14)';
     ctx.lineWidth = 1; ctx.stroke();
-
     ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (pTxt && oTxt) {
       ctx.font = v14Font('800 24px "Cairo", sans-serif', 'price');
@@ -9359,7 +9349,6 @@ function createTechModern20Engine(deps) {
     }
     ctx.restore();
   }
-
   // Elevated Floating Contact Pill at Bottom (modern tech store style)
   function drawContactPill(cx, y, website, phone, opts = {}) {
     const txt = v14FormatFooter(website, phone, '   •   ');
@@ -9391,7 +9380,6 @@ function createTechModern20Engine(deps) {
     ctx.fillText(txt, cx + (o.dot ? 8 : 0), y + 1, bw - 56);
     ctx.restore();
   }
-
   // Subtle Audio/Tech Equalizer Bars along bottom edge (AirPods Max style)
   function drawTechWaveform(yBase, color) {
     ctx.save();
@@ -9405,7 +9393,6 @@ function createTechModern20Engine(deps) {
     }
     ctx.restore();
   }
-
   // Subtle Architectural Micro-Grid
   function drawMicroGrid(color) {
     ctx.save();
@@ -9419,7 +9406,6 @@ function createTechModern20Engine(deps) {
     }
     ctx.restore();
   }
-
   // Reusable Signature Studio Card Engine (covers T01, T05, T09, T13, T20 with distinct palettes & accents)
   function runSignatureTechCard(d, cfg) {
     const dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
@@ -9429,10 +9415,8 @@ function createTechModern20Engine(deps) {
     bg.addColorStop(1, cfg.bg1 || '#F8FAFC');
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
     if (cfg.grid) drawMicroGrid(cfg.gridCol);
-
     // Top Centered Store Mark
     v14DrawStoreMark(W / 2, 62, 'center', d.store, '', cfg.storeInk || '#475569', cfg.accent, cfg.storeFont || '700 26px "Cairo", sans-serif', false, 640);
-
     // Upper Brand Tag (micro uppercase tracking)
     if (d.brandTag) {
       ctx.save();
@@ -9442,10 +9426,8 @@ function createTechModern20Engine(deps) {
       ctx.fillText(d.brandTag.toUpperCase(), W / 2 + tX, 114 + tY, 700);
       ctx.restore();
     }
-
     // Two-Tone Bold Headline
     drawTwoToneTitle(W / 2 + tX, 162 + tY, d.title, cfg.titleFont || '900 54px "Cairo", sans-serif', cfg.ink || '#0F172A', cfg.accent, 920);
-
     // Arabic Subtitle
     if (d.subtitle) {
       ctx.save();
@@ -9455,7 +9437,6 @@ function createTechModern20Engine(deps) {
       ctx.fillText(d.subtitle, W / 2 + tX, 220 + tY + gY, 880);
       ctx.restore();
     }
-
     // Feature Spec Row (either 3-column hairline OR 3-pill row)
     if (cfg.pillRow) {
       drawFeaturePillsRow(286 + tY + gY, d.promoArr, {
@@ -9468,7 +9449,6 @@ function createTechModern20Engine(deps) {
         lineColor: cfg.lineCol || 'rgba(15,23,42,0.12)', tags: cfg.tags
       });
     }
-
     // Soft Rounded Product Stage Card
     const stageY = 348 + Math.round(tY * 0.35) + gY;
     const stageH = 428 + dH;
@@ -9480,7 +9460,6 @@ function createTechModern20Engine(deps) {
     ctx.shadowColor = 'transparent';
     if (cfg.stageBorder) { ctx.strokeStyle = cfg.stageBorder; ctx.lineWidth = 1.4; ctx.stroke(); }
     ctx.restore();
-
     // Floating Spec Pill inside Stage Top-Right
     if (d.badge) {
       ctx.save();
@@ -9490,12 +9469,10 @@ function createTechModern20Engine(deps) {
       });
       ctx.restore();
     }
-
     // Hero Product inside Stage
     v14DrawProduct(120, stageY + 18, W - 240, stageH - 36, {
       pad: 0.90, shadowRGB: cfg.shadowRGB || '15,23,42'
     });
-
     // Iconic Glossy Dark Price Bar
     const priceY = stageY + stageH + 74;
     drawGlossyPriceBar(W / 2 + tX, priceY, d, {
@@ -9503,14 +9480,12 @@ function createTechModern20Engine(deps) {
       dotColor: cfg.accent, insetBg: 'rgba(255,255,255,0.13)',
       shadow: cfg.barShadow || 'rgba(15,23,42,0.22)'
     });
-
     // Bottom Floating Contact Pill
     drawContactPill(W / 2 + tX, H - 64, d.website, d.phone, {
       bg: cfg.footBg || '#111827', color: cfg.footText || '#FFFFFF',
       dot: cfg.footDot ? cfg.accent : null, shadow: 'rgba(15,23,42,0.16)'
     });
   }
-
   // Reusable Dark Keynote Tech Engine (T10, T12, T16)
   function runDarkTechKeynote(d, cfg) {
     const dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
@@ -9522,7 +9497,6 @@ function createTechModern20Engine(deps) {
     rg.addColorStop(0, cfg.halo); rg.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
     if (cfg.grid) drawMicroGrid('rgba(255,255,255,0.035)');
-
     v14DrawStoreMark(W / 2, 62, 'center', d.store, d.brandTag, '#F8FAFC', cfg.accent, '700 26px "Cairo", sans-serif', true, 640);
     drawTwoToneTitle(W / 2 + tX, 152 + tY, d.title, '900 54px "Cairo", sans-serif', '#FFFFFF', cfg.accent, 920);
     if (d.subtitle) {
@@ -9558,7 +9532,6 @@ function createTechModern20Engine(deps) {
       bg: 'rgba(255,255,255,0.10)', border: 'rgba(255,255,255,0.16)', color: '#F8FAFC', shadow: 'rgba(0,0,0,0.3)'
     });
   }
-
   // =========================================================================
   // 20 DISTINCT TECH-MODERN PRODUCT TEMPLATES (T01 - T20)
   // =========================================================================
@@ -9569,7 +9542,6 @@ function createTechModern20Engine(deps) {
       stageBg: '#F3F4F6', microPillBg: '#ECFDF5', microPillText: '#047857',
       tags: ['أداء عالٍ', 'تصميم عصري', 'ضمان أصلي'], footDot: true
     }),
-
     // T02: Soundcore Floating Emerald Card (Product Right, Left Title + Overlapping Emerald Card)
     2() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
@@ -9578,12 +9550,9 @@ function createTechModern20Engine(deps) {
       const rg = ctx.createRadialGradient(730, 500 + dH * 0.4, 30, 730, 500 + dH * 0.4, 380);
       rg.addColorStop(0, 'rgba(16,185,129,0.09)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
-
       v14DrawStoreMark(W / 2, 64, 'center', d.store, d.brandTag, '#334155', '#0B6B53', '700 26px "Cairo", sans-serif', false, 640);
-
       // Right 56%: Hero Product
       v14DrawProduct(450, 150, 580, 680 + dH, { pad: 0.92, shadowRGB: '15,40,32' });
-
       // Left 46%: Deep Emerald Typography + CTA Pill + Overlapping Floating Emerald Card
       const lx = 68 + tX;
       ctx.save();
@@ -9596,7 +9565,6 @@ function createTechModern20Engine(deps) {
       ctx.fillText(d.subL1, rx, 388 + tY + gY, 400);
       if (d.subL2) ctx.fillText(d.subL2, rx, 424 + tY + gY * 1.4, 400);
       ctx.restore();
-
       // Emerald CTA / Badge Pill
       if (d.badge) {
         ctx.save();
@@ -9606,7 +9574,6 @@ function createTechModern20Engine(deps) {
         });
         ctx.restore();
       }
-
       // Overlapping Deep Emerald Floating Feature Card (Soundcore signature!)
       const cardY = 556 + tY + gY;
       const cardH = 210 + Math.max(0, Math.round(gY * 1.2));
@@ -9625,7 +9592,6 @@ function createTechModern20Engine(deps) {
         ctx.fillText('—  ' + p, 476 + tX, cardY + 86 + i * (38 + Math.round(gY * 0.4)), 380);
       });
       ctx.restore();
-
       // Price Pill bottom-left + Contact bottom-right
       v14DrawPriceCapsule(286 + tX, 818 + dH + Math.round(tY * 0.5), 340, 62, d.price, d.oldPrice, {
         bg: '#0F172A', priceFont: '800 30px "Cairo", sans-serif', priceColor: '#FFFFFF',
@@ -9633,15 +9599,12 @@ function createTechModern20Engine(deps) {
       });
       drawContactPill(W / 2 + tX, H - 64, d.website, d.phone, { bg: '#F1F5F9', color: '#0F172A', shadow: 'rgba(15,23,42,0.08)' });
     },
-
     // T03: AirPods Max Editorial (Split Header + Hero Product + Flanking Callouts + Waveform)
     3() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
       drawTechWaveform(H - 18, 'rgba(16,185,129,0.20)');
-
       v14DrawStoreMark(W / 2, 64, 'center', d.store, d.brandTag, '#475569', '#16A34A', '700 26px "Cairo", sans-serif', false, 640);
-
       // Asymmetric Split Header (Bold Title Left + Arabic Description & Promos Right)
       ctx.save();
       ctx.textBaseline = 'middle';
@@ -9650,10 +9613,8 @@ function createTechModern20Engine(deps) {
       ctx.fillStyle = '#14532D';
       ctx.fillText(d.titleL1, 104 + tX, 178 + tY, 400);
       if (d.titleL2) ctx.fillText(d.titleL2, 104 + tX, 232 + tY + gY, 400);
-
       // Vertical accent separator
       ctx.fillStyle = '#22C55E'; ctx.fillRect(528 + tX, 150 + tY, 3, 106);
-
       ctx.direction = 'rtl'; ctx.textAlign = 'right';
       ctx.font = v14Font('700 22px "Cairo", sans-serif', 'subtitle'); ctx.fillStyle = '#1E293B';
       ctx.fillText(d.subtitle, W - 96 + tX, 174 + tY, 420);
@@ -9662,17 +9623,14 @@ function createTechModern20Engine(deps) {
         ctx.fillText(p, W - 96 + tX, 214 + tY + gY + i * 30, 420);
       });
       ctx.restore();
-
       // Floating Badge Circle top-right of product
       if (d.badge) {
         v14DrawBadge(W - 88, 354, d.badge, 'right', {
           bg: '#ECFDF5', border: '#A7F3D0', color: '#065F46', font: '800 17px "Cairo", sans-serif', h: 42
         });
       }
-
       // Large Centered Hero Product
       v14DrawProduct(150, 290, W - 300, 520 + dH, { pad: 0.92, shadowRGB: '20,83,45' });
-
       // Crisp Price Capsule & Contact Strip above waveform
       v14DrawPriceCapsule(W / 2 + tX, 848 + dH + Math.round(tY * 0.4), 380, 64, d.price, d.oldPrice, {
         bg: '#14532D', priceFont: '800 32px "Cairo", sans-serif', priceColor: '#FFFFFF',
@@ -9680,7 +9638,6 @@ function createTechModern20Engine(deps) {
       });
       v14DrawFooterLine(964 + dH, d.website, d.phone, '#334155', '700 17px "Cairo", sans-serif', W / 2 + tX, '   •   ', 840);
     },
-
     // T04: Eufy Sharp Horizontal Split (Crisp White Top Info + 3 Glowing Pills + Deep Slate Lower Stage)
     4() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
@@ -9693,7 +9650,6 @@ function createTechModern20Engine(deps) {
       const sp = ctx.createRadialGradient(W / 2, splitY + 260 + dH * 0.4, 20, W / 2, splitY + 260 + dH * 0.4, 380);
       sp.addColorStop(0, 'rgba(34,197,94,0.18)'); sp.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = sp; ctx.fillRect(0, splitY, W, H - splitY);
-
       v14DrawStoreMark(W / 2, 62, 'center', d.store, '', '#475569', '#22C55E', '700 26px "Cairo", sans-serif', false, 640);
       ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = v14Font('900 50px "Cairo", sans-serif', 'title'); ctx.fillStyle = '#16A34A';
@@ -9705,16 +9661,13 @@ function createTechModern20Engine(deps) {
       ctx.direction = 'rtl'; ctx.font = v14Font('600 22px "Cairo", sans-serif', 'subtitle'); ctx.fillStyle = '#475569';
       ctx.fillText(d.subtitle, W / 2 + tX, 260 + tY + gY, 860);
       ctx.restore();
-
       // 3 Floating Feature Pills (2 gray + 1 glowing green)
       drawFeaturePillsRow(356 + tY + gY, d.promoArr, {
         accentBg: '#22C55E', accentGlow: 'rgba(34,197,94,0.42)', accentText: '#052E16',
         pillBg: '#F1F5F9', pillText: '#1E293B'
       });
-
       // Product on dark lower stage
       v14DrawProduct(150, splitY + 26, W - 300, 420 + dH, { pad: 0.90, dark: true, shadowRGB: '0,0,0' });
-
       // Luminous Price Pill + Contact on lower stage
       v14DrawPriceCapsule(W / 2 + tX, H - 156, 360, 62, d.price, d.oldPrice, {
         bg: '#22C55E', priceFont: '900 32px "Cairo", sans-serif', priceColor: '#052E16',
@@ -9722,7 +9675,6 @@ function createTechModern20Engine(deps) {
       });
       v14DrawFooterLine(H - 52, d.website, d.phone, 'rgba(255,255,255,0.72)', '600 17px "Cairo", sans-serif', W / 2 + tX, '   •   ', 840);
     },
-
     // T05: Cobalt Electric Tech Card
     5: () => runSignatureTechCard(getLiveData(), {
       accent: '#2563EB', accentGlow: 'rgba(37,99,235,0.34)', ink: '#0F172A', sub: '#475569',
@@ -9730,13 +9682,11 @@ function createTechModern20Engine(deps) {
       barBg0: '#0F172A', barBg1: '#1E3A8A', footBg: '#FFFFFF', footText: '#0F172A', footDot: true,
       tags: ['سرعة فائقة', 'تقنية ذكية', 'جودة أصلية']
     }),
-
     // T06: Gaming Bold Green Slash (Tecno Pova style — Vivid Green Header + Tilted Hero + Side Tagline)
     6() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
       v14DrawStoreMark(W / 2, 62, 'center', d.store, '', '#475569', '#16A34A', '700 26px "Cairo", sans-serif', false, 640);
-
       ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = v14Font('900 54px "Cairo", sans-serif', 'title'); ctx.fillStyle = '#16A34A';
       ctx.fillText(d.title, W / 2 + tX, 152 + tY, 920);
@@ -9751,7 +9701,6 @@ function createTechModern20Engine(deps) {
         ctx.fillText(d.promos, W / 2 + tX, 304 + tY + gY * 1.3, 860);
       }
       ctx.restore();
-
       // Subtle floating side tagline callout on right (Tecno Pova "موبايل گيمنگ بمعالج مزدوج" style)
       if (d.badge) {
         ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
@@ -9759,16 +9708,13 @@ function createTechModern20Engine(deps) {
         ctx.fillText(d.badge, W - 76 + tX, 412 + tY, 340);
         ctx.restore();
       }
-
       // Dynamic slightly tilted hero product
       v14DrawProduct(120, 340, W - 240, 480 + dH, { pad: 0.92, rot: -5, shadowRGB: '22,101,52' });
-
       drawGlossyPriceBar(W / 2 + tX, 892 + dH + Math.round(tY * 0.4), d, {
         bg0: '#14532D', bg1: '#052E16', dotColor: '#4ADE80'
       });
       v14DrawFooterLine(H - 54, d.website, d.phone, '#475569', '700 17px "Cairo", sans-serif', W / 2 + tX, '   •   ', 840);
     },
-
     // T07: Foldable Clean Showcase (Two-Tone Headline + 3-Col Hairline Bar + Color Dots + Dark Bottom Pill)
     7() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
@@ -9781,9 +9727,7 @@ function createTechModern20Engine(deps) {
         ctx.fillText(d.subtitle, W / 2 + tX, 212 + tY + gY, 840); ctx.restore();
       }
       drawSpecColumns(290 + tY + gY, d.promoArr, { showPills: false, ink: '#0F172A', lineColor: 'rgba(15,23,42,0.14)' });
-
       v14DrawProduct(150, 344, W - 300, 444 + dH, { pad: 0.92, shadowRGB: '15,23,42' });
-
       // Decorative Minimalist Color Swatch Dots (Foldable Case reference!)
       const dots = ['#5C1D2A', '#E5E7EB', '#1E293B', '#111827'];
       const dy = 812 + dH;
@@ -9795,20 +9739,17 @@ function createTechModern20Engine(deps) {
         ctx.strokeStyle = 'rgba(15,23,42,0.16)'; ctx.lineWidth = 1.5; ctx.stroke();
         ctx.restore();
       });
-
       v14DrawPriceCapsule(W / 2 + tX, 854 + dH + Math.round(tY * 0.4), 380, 62, d.price, d.oldPrice, {
         bg: '#111827', priceFont: '800 30px "Cairo", sans-serif', priceColor: '#FFFFFF',
         oldFont: '500 18px "Cairo", sans-serif', oldColor: 'rgba(255,255,255,0.55)'
       });
       drawContactPill(W / 2 + tX, H - 64, d.website, d.phone, { bg: '#0F172A', color: '#FFFFFF', dot: '#22C55E' });
     },
-
     // T08: Club Split Header (Bold Right Title | Hairline | Left Desc + Feature Strip + Elevated White Pill)
     8() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
       v14DrawStoreMark(W / 2, 62, 'center', d.store, '', '#475569', '#16A34A', '700 26px "Cairo", sans-serif', false, 640);
-
       // Split Header: Right Big Title | Vertical Hairline | Left Description
       ctx.save(); ctx.textBaseline = 'middle';
       ctx.direction = 'rtl'; ctx.textAlign = 'right';
@@ -9821,13 +9762,10 @@ function createTechModern20Engine(deps) {
       ctx.fillText(d.subL1, 514 + tX, 174 + tY, 420);
       if (d.subL2) ctx.fillText(d.subL2, 514 + tX, 212 + tY + gY, 420);
       ctx.restore();
-
       drawSpecColumns(312 + tY + gY, d.promoArr, {
         ink: '#0F172A', pillBg: '#DCFCE7', pillText: '#15803D', tags: ['جديد', 'حصري', 'أصلي']
       });
-
       v14DrawProduct(130, 366, W - 260, 446 + dH, { pad: 0.92, shadowRGB: '15,23,42' });
-
       v14DrawPriceCapsule(W / 2 + tX, 838 + dH + Math.round(tY * 0.4), 380, 64, d.price, d.oldPrice, {
         bg: '#16A34A', priceFont: '800 32px "Cairo", sans-serif', priceColor: '#FFFFFF',
         oldFont: '500 18px "Cairo", sans-serif', oldColor: 'rgba(255,255,255,0.68)'
@@ -9837,7 +9775,6 @@ function createTechModern20Engine(deps) {
         bg: '#FFFFFF', border: 'rgba(15,23,42,0.08)', color: '#0F172A', dot: '#22C55E', shadow: 'rgba(15,23,42,0.12)'
       });
     },
-
     // T09: Warm Titanium Minimal Studio
     9: () => runSignatureTechCard(getLiveData(), {
       bg0: '#FAF9F7', bg1: '#F3F0EA', accent: '#B45309', accentGlow: 'rgba(180,83,9,0.30)',
@@ -9846,13 +9783,11 @@ function createTechModern20Engine(deps) {
       footBg: '#292524', footText: '#FAF7F2', footDot: true,
       tags: ['تيتانيوم', 'دقة عالية', 'ضمان رسمي']
     }),
-
     // T10: Obsidian Pro Dark Keynote (Emerald Accent)
     10: () => runDarkTechKeynote(getLiveData(), {
       bg0: '#0B0E14', bg1: '#131922', halo: 'rgba(16,185,129,0.22)',
       accent: '#10B981', accentGlow: 'rgba(16,185,129,0.40)', grid: true, ticks: true
     }),
-
     // T11: Vertical Tech Spec Sheet (White Left Stage + Clean Gray Right Spec Panel)
     11() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
@@ -9862,10 +9797,8 @@ function createTechModern20Engine(deps) {
       ctx.fillStyle = '#E2E8F0'; ctx.fillRect(sx, 0, 2, H);
       // Top emerald accent stripe on panel
       ctx.fillStyle = '#16A34A'; ctx.fillRect(sx, 0, W - sx, 8);
-
       v14DrawProduct(36, 130, sx - 72, 760 + dH, { pad: 0.92, shadowRGB: '15,23,42' });
       drawContactPill(sx / 2, H - 64, d.website, d.phone, { bg: '#0F172A', color: '#FFFFFF', dot: '#22C55E' });
-
       const rx = W - 44 + tX, maxW = W - sx - 88;
       v14DrawStoreMark(rx, 92, 'right', d.store, d.brandTag, '#0F172A', '#16A34A', '800 26px "Cairo", sans-serif', false, maxW);
       if (d.badge) {
@@ -9882,12 +9815,10 @@ function createTechModern20Engine(deps) {
       if (d.subL2) ctx.fillText(d.subL2, rx, 446 + tY + gY * 1.4, maxW);
       ctx.fillStyle = '#16A34A'; ctx.fillRect(rx - 68, 492 + tY + gY * 1.4, 68, 3);
       ctx.restore();
-
       v14DrawPriceBox(rx - 320, 534 + tY + gY * 1.4, 320, 108, 18, d.price, d.oldPrice, {
         bg: '#0F172A', anchor: 'right', priceFont: '800 34px "Cairo", sans-serif', priceColor: '#FFFFFF',
         oldFont: '500 18px "Cairo", sans-serif', oldColor: 'rgba(255,255,255,0.55)', maxW
       });
-
       // Stacked pill promos inside panel
       d.promoArr.slice(0, 3).forEach((p, i) => {
         const py = 710 + tY + gY * 1.5 + i * (52 + Math.round(gY * 0.4));
@@ -9896,20 +9827,17 @@ function createTechModern20Engine(deps) {
         });
       });
     },
-
     // T12: Midnight Cobalt Dark Keynote
     12: () => runDarkTechKeynote(getLiveData(), {
       bg0: '#091120', bg1: '#0F1E3A', halo: 'rgba(56,189,248,0.22)',
       accent: '#38BDF8', accentGlow: 'rgba(56,189,248,0.40)', ticks: true
     }),
-
     // T13: Swiss Grid Tech (Crimson Red Accent + Architectural Grid + 3-Pill Row)
     13: () => runSignatureTechCard(getLiveData(), {
       bg0: '#FFFFFF', bg1: '#FFFFFF', grid: true, gridCol: 'rgba(15,23,42,0.045)',
       accent: '#DC2626', accentGlow: 'rgba(220,38,38,0.30)', ink: '#09090B', sub: '#52525B',
       pillRow: true, stageBg: '#F4F4F5', stageBorder: '#E4E4E7', footDot: true
     }),
-
     // T14: Mint Arch Showcase + Floating Elevated White Bottom Card
     14() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
@@ -9920,13 +9848,11 @@ function createTechModern20Engine(deps) {
       ctx.beginPath(); ctx.arc(W / 2, 340, 360, Math.PI, 0);
       ctx.lineTo(W / 2 + 360, 740 + dH); ctx.lineTo(W / 2 - 360, 740 + dH); ctx.closePath(); ctx.fill();
       ctx.restore();
-
       v14DrawStoreMark(W / 2, 64, 'center', d.store, d.brandTag, '#064E3B', '#10B981', '800 26px "Cairo", sans-serif', false, 640);
       if (d.badge) {
         v14DrawBadge(72, 66, d.badge, 'left', { bg: '#064E3B', color: '#ECFDF5', font: '700 17px "Cairo", sans-serif', h: 38 });
       }
       v14DrawProduct(160, 120, W - 320, 560 + dH, { pad: 0.90, shadowRGB: '6,78,59' });
-
       // Floating Elevated Pure-White Card at Bottom
       const cy = 708 + dH + Math.round(tY * 0.5);
       ctx.save();
@@ -9935,7 +9861,6 @@ function createTechModern20Engine(deps) {
       ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.shadowColor = 'transparent';
       ctx.strokeStyle = 'rgba(16,185,129,0.18)'; ctx.lineWidth = 1.4; ctx.stroke();
       ctx.restore();
-
       const titleMaxW = (d.price || d.oldPrice) ? 540 : (W - 192);
       ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       ctx.font = v14Font('900 42px "Cairo", sans-serif', 'title'); ctx.fillStyle = '#064E3B';
@@ -9953,7 +9878,6 @@ function createTechModern20Engine(deps) {
       });
       v14DrawFooterLine(H - 48, d.website, d.phone, '#065F46', '700 17px "Cairo", sans-serif', W / 2 + tX, '   •   ', 840);
     },
-
     // T15: Diagonal Duo-Tone Indigo Tech
     15() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
@@ -9963,7 +9887,6 @@ function createTechModern20Engine(deps) {
       ctx.fillStyle = '#EEF2FF';
       ctx.beginPath(); ctx.moveTo(0, 620 + dH); ctx.lineTo(W, 340); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
       ctx.restore();
-
       v14DrawStoreMark(W - 64, 68, 'right', d.store, d.brandTag, '#1E1B4B', '#4F46E5', '800 26px "Cairo", sans-serif', false, 520);
       if (d.badge) {
         v14DrawBadge(64, 68, d.badge, 'left', { bg: '#4F46E5', color: '#FFFFFF', font: '700 17px "Cairo", sans-serif', h: 38 });
@@ -9984,7 +9907,6 @@ function createTechModern20Engine(deps) {
       });
       drawContactPill(W / 2 + tX, H - 64, d.website, d.phone, { bg: '#FFFFFF', color: '#1E1B4B', dot: '#4F46E5' });
     },
-
     // T16: Deep Emerald Flagship Dark Keynote
     16: () => runDarkTechKeynote(getLiveData(), {
       bg0: '#062C21', bg1: '#02140F', halo: 'rgba(52,211,153,0.24)',
@@ -9992,13 +9914,11 @@ function createTechModern20Engine(deps) {
       barBg0: 'rgba(255,255,255,0.10)', barBg1: 'rgba(255,255,255,0.05)',
       insetBg: '#FFFFFF', insetPriceColor: '#062C21'
     }),
-
     // T17: Dual Floating Elevated White Cards on Soft Slate
     17() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       ctx.fillStyle = '#F1F5F9'; ctx.fillRect(0, 0, W, H);
       v14DrawStoreMark(W / 2, 56, 'center', d.store, '', '#0F172A', '#16A34A', '800 26px "Cairo", sans-serif', false, 640);
-
       // Top Elevated Product Card
       const topH = 490 + dH;
       ctx.save();
@@ -10012,7 +9932,6 @@ function createTechModern20Engine(deps) {
         ctx.fillText(d.brandTag.toUpperCase(), 92, 144); ctx.restore();
       }
       v14DrawProduct(140, 140, W - 280, topH - 64, { pad: 0.90, shadowRGB: '15,23,42' });
-
       // Bottom Elevated Info Card
       const botY = 102 + topH + 22;
       const botH = 344;
@@ -10020,7 +9939,6 @@ function createTechModern20Engine(deps) {
       ctx.shadowColor = 'rgba(15,23,42,0.08)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 10;
       rrect(60, botY, W - 120, botH, 28); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.shadowColor = 'transparent';
       ctx.restore();
-
       drawTwoToneTitle(W / 2 + tX, botY + 56 + tY, d.title, '900 44px "Cairo", sans-serif', '#0F172A', '#16A34A', 860);
       if (d.subtitle) {
         ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -10031,7 +9949,6 @@ function createTechModern20Engine(deps) {
       drawGlossyPriceBar(W / 2 + tX, botY + 268 + Math.round(tY * 0.4), d, { w: 580, h: 74, dotColor: '#22C55E' });
       v14DrawFooterLine(H - 44, d.website, d.phone, '#475569', '700 17px "Cairo", sans-serif', W / 2 + tX, '   •   ', 840);
     },
-
     // T18: Teal Minimal Right Stage + Left Editorial Column
     18() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
@@ -10044,7 +9961,6 @@ function createTechModern20Engine(deps) {
       ctx.restore();
       if (d.badge) v14DrawBadge(992, 104, d.badge, 'right', { bg: '#0F766E', color: '#FFFFFF', font: '700 16px "Cairo", sans-serif', h: 36 });
       v14DrawProduct(536, 138, 462, 780 + dH, { pad: 0.90, shadowRGB: '15,118,110' });
-
       // Left Clean Editorial Column
       const rx = 468 + tX, maxW = 404;
       v14DrawStoreMark(rx, 102, 'right', d.store, d.brandTag, '#134E4A', '#0D9488', '800 26px "Cairo", sans-serif', false, maxW);
@@ -10056,7 +9972,6 @@ function createTechModern20Engine(deps) {
       ctx.fillText(d.subL1, rx, 378 + tY + gY, maxW);
       if (d.subL2) ctx.fillText(d.subL2, rx, 412 + tY + gY * 1.4, maxW);
       ctx.restore();
-
       // 3 Teal Pill Specs
       d.promoArr.slice(0, 3).forEach((p, i) => {
         v14DrawBadge(rx, 488 + tY + gY * 1.4 + i * (52 + Math.round(gY * 0.4)), p, 'right', {
@@ -10064,14 +9979,12 @@ function createTechModern20Engine(deps) {
           font: '700 17px "Cairo", sans-serif', h: 40, px: 20
         });
       });
-
       v14DrawPriceBox(rx - 330, 680 + dH * 0.4 + tY, 330, 108, 20, d.price, d.oldPrice, {
         bg: '#134E4A', anchor: 'right', priceFont: '800 34px "Cairo", sans-serif', priceColor: '#FFFFFF',
         oldFont: '500 18px "Cairo", sans-serif', oldColor: 'rgba(255,255,255,0.58)', maxW
       });
       drawContactPill(268 + tX, H - 72, d.website, d.phone, { bg: '#0F172A', color: '#FFFFFF', dot: '#14B8A6' });
     },
-
     // T19: Apple Space-Gray Keynote Podium
     19() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
@@ -10086,7 +9999,6 @@ function createTechModern20Engine(deps) {
         ctx.fillText(d.subtitle, W / 2 + tX, 204 + tY + gY, 860); ctx.restore();
       }
       drawSpecColumns(272 + tY + gY, d.promoArr, { showPills: false, ink: '#111827', lineColor: 'rgba(17,24,39,0.18)' });
-
       // Crisp Pure-White Elevated Podium
       const py = 322 + gY, ph = 456 + dH;
       ctx.save();
@@ -10095,11 +10007,9 @@ function createTechModern20Engine(deps) {
       ctx.restore();
       if (d.badge) v14DrawBadge(W - 116, py + 42, d.badge, 'right', { bg: '#111827', color: '#FFFFFF', font: '700 16px "Cairo", sans-serif', h: 36 });
       v14DrawProduct(150, py + 24, W - 300, ph - 48, { pad: 0.90, shadowRGB: '17,24,39' });
-
       drawGlossyPriceBar(W / 2 + tX, py + ph + 78, d, { bg0: '#111827', bg1: '#030712', dotColor: '#22C55E' });
       drawContactPill(W / 2 + tX, H - 60, d.website, d.phone, { bg: '#FFFFFF', color: '#111827', shadow: 'rgba(17,24,39,0.12)' });
     },
-
     // T20: Signature Tech Pro (Elevated White Stage + Glowing Green Pills + Glossy Price Bar)
     20: () => runSignatureTechCard(getLiveData(), {
       bg0: '#FFFFFF', bg1: '#FFFFFF', accent: '#16A34A', accentGlow: 'rgba(22,163,74,0.36)',
@@ -10108,14 +10018,12 @@ function createTechModern20Engine(deps) {
       barBg0: '#111827', barBg1: '#052E16', footBg: '#0F172A', footText: '#FFFFFF', footDot: true
     })
   };
-
   return function(idx, w, h) {
     W = w; H = h;
     const fn = MODELS[idx];
     if (fn) fn();
   };
 }
-
 // =========================================================================
 // KADRO LUXURY INNOVATIVE 20 PRODUCT TEMPLATES ENGINE (L01 - L20)
 // 100% Canvas 2D Native — Architectural, Editorial & Bento Luxury Showcase
@@ -10127,14 +10035,11 @@ function createLuxProduct20Engine(deps) {
     v14FormatFooter, v14DrawFooterLine, v14DrawBadge,
     v14DrawPrice, v14DrawPriceBox, v14DrawPriceCapsule
   } = deps;
-
   let W = 1080, H = 1080;
-
   function rrect(x, y, w, h, r) {
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, r);
   }
-
   // Draw realistic 3D cylindrical pedestal/plinth with top face, front body & ambient shadow
   function drawPedestal(cx, topY, rx, ry, bodyH, opts) {
     const o = opts || {};
@@ -10142,7 +10047,6 @@ function createLuxProduct20Engine(deps) {
     const side0 = o.side0 || '#CFC4B2', side1 = o.side1 || '#EFE9DF', side2 = o.side2 || '#B7AA96';
     const rim = o.rim || 'rgba(255,255,255,0.65)';
     const shCol = o.shadow || 'rgba(20,16,12,0.22)';
-
     ctx.save();
     // Floor drop shadow under pedestal base
     const baseY = topY + bodyH;
@@ -10156,7 +10060,6 @@ function createLuxProduct20Engine(deps) {
     ctx.beginPath(); ctx.arc(0, 0, rx * 1.25, 0, Math.PI * 2);
     ctx.fillStyle = sg; ctx.fill();
     ctx.restore();
-
     // Cylinder side body
     const bg = ctx.createLinearGradient(cx - rx, topY, cx + rx, topY);
     bg.addColorStop(0, side0);
@@ -10170,7 +10073,6 @@ function createLuxProduct20Engine(deps) {
     ctx.closePath();
     ctx.fillStyle = bg;
     ctx.fill();
-
     // Cylinder top ellipse
     const tg = ctx.createLinearGradient(cx - rx, topY - ry, cx + rx, topY + ry);
     tg.addColorStop(0, top0);
@@ -10182,7 +10084,6 @@ function createLuxProduct20Engine(deps) {
     ctx.strokeStyle = rim;
     ctx.lineWidth = 1.6;
     ctx.stroke();
-
     // Soft contact shadow on top of plinth for the product
     const cg = ctx.createRadialGradient(cx, topY + 2, 4, cx, topY + 2, rx * 0.62);
     cg.addColorStop(0, 'rgba(0,0,0,0.22)');
@@ -10196,7 +10097,6 @@ function createLuxProduct20Engine(deps) {
     ctx.restore();
     ctx.restore();
   }
-
   // Draw fine architectural corner registration pins
   function drawCornerPins(x, y, w, h, len, color, lw) {
     ctx.save();
@@ -10214,7 +10114,6 @@ function createLuxProduct20Engine(deps) {
     ctx.stroke();
     ctx.restore();
   }
-
   // Draw clean 3-column architectural spec row with vertical hairlines
   function drawLuxSpecRow(y, items, opts) {
     const arr = (items || []).filter(Boolean).slice(0, 3);
@@ -10245,7 +10144,6 @@ function createLuxProduct20Engine(deps) {
     });
     ctx.restore();
   }
-
   // Draw luxury pill contact bar
   function drawLuxFooterPill(cx, cy, website, phone, opts) {
     const txt = v14FormatFooter(website, phone, '   •   ');
@@ -10269,30 +10167,24 @@ function createLuxProduct20Engine(deps) {
     ctx.fillText(txt, cx, cy + 1, pw - 40);
     ctx.restore();
   }
-
   const MODELS = {
-
     // L01: Marble Pedestal Spotlight (Warm Alabaster + 3D Cream Marble Plinth + Bronze Ribbon)
     1() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       const bg = ctx.createLinearGradient(0, 0, 0, H);
       bg.addColorStop(0, '#FAF7F2'); bg.addColorStop(0.68, '#F2ECE1'); bg.addColorStop(1, '#E7DEC9');
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-
       // Overhead warm museum spotlight cone
       const spot = ctx.createRadialGradient(W / 2, 120, 40, W / 2, 460 + dH * 0.3, 520);
       spot.addColorStop(0, 'rgba(255,255,255,0.88)');
       spot.addColorStop(0.55, 'rgba(255,250,242,0.30)');
       spot.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = spot; ctx.fillRect(0, 0, W, H);
-
       // Fine bronze outer gallery border
       ctx.strokeStyle = 'rgba(138,104,64,0.28)'; ctx.lineWidth = 1.5;
       rrect(28, 28, W - 56, H - 56, 24); ctx.stroke();
-
       v14DrawStoreMark(W / 2, 76, 'center', d.store, d.brandTag, '#2C241E', '#9A6F3E', '800 26px "Plus Jakarta Sans", "Cairo", sans-serif', false, 620);
       if (d.badge) v14DrawBadge(W - 66, 76, d.badge, 'right', { bg: '#2C241E', color: '#F5E6D3', font: '700 16px "Cairo", sans-serif', h: 36 });
-
       // 3D Marble Plinth + Hero Product resting naturally on top
       const plinthY = 596 + Math.round(dH * 0.55);
       drawPedestal(W / 2, plinthY, 270, 36, 72, {
@@ -10300,7 +10192,6 @@ function createLuxProduct20Engine(deps) {
         rim: 'rgba(255,255,255,0.85)', shadow: 'rgba(44,36,30,0.22)'
       });
       v14DrawProduct(200, 144, W - 400, plinthY - 126, { pad: 0.90, shadowRGB: '44,36,30', shadowAlpha: 0.24 });
-
       // Editorial Title + Subtitle + Specs + Bronze-Espresso Price Bar
       ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = v14Font('900 46px "Cairo", "Plus Jakarta Sans", sans-serif', 'title');
@@ -10312,7 +10203,6 @@ function createLuxProduct20Engine(deps) {
         ctx.fillText(d.subtitle, W / 2 + tX, 796 + dH * 0.65 + tY + gY, 860);
       }
       ctx.restore();
-
       drawLuxSpecRow(852 + dH * 0.72 + tY + gY, d.promoArr, { color: '#4A3C31', lineColor: 'rgba(138,104,64,0.32)', dotColor: '#9A6F3E' });
       v14DrawPriceCapsule(W / 2 + tX, 944 + dH * 0.85 + Math.round(tY * 0.4), 380, 66, d.price, d.oldPrice, {
         bg: '#241C16', border: 'rgba(186,146,96,0.65)', priceFont: '900 32px "Cairo", sans-serif', priceColor: '#F7E7CE',
@@ -10320,12 +10210,10 @@ function createLuxProduct20Engine(deps) {
       });
       v14DrawFooterLine(W / 2 + tX, H - 52, d.website, d.phone, { color: '#756352', font: '600 17px "Plus Jakarta Sans", "Cairo", sans-serif' });
     },
-
     // L02: Dark Obsidian Bento Grid (2026 Flagship Modular Bento Architecture)
     2() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       ctx.fillStyle = '#0B0D11'; ctx.fillRect(0, 0, W, H);
-
       const pad = 42, gap = 20;
       const topBarH = 68;
       // Top Store Header Tile
@@ -10334,13 +10222,11 @@ function createLuxProduct20Engine(deps) {
       ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1.2; ctx.stroke();
       v14DrawStoreMark(W - pad - 24, pad + topBarH / 2, 'right', d.store, d.brandTag, '#F8FAFC', '#D4AF37', '800 24px "Plus Jakarta Sans", "Cairo", sans-serif', true, 480);
       if (d.badge) v14DrawBadge(pad + 22, pad + topBarH / 2, d.badge, 'left', { bg: 'rgba(212,175,55,0.16)', border: 'rgba(212,175,55,0.55)', color: '#F3D77A', font: '700 16px "Cairo", sans-serif', h: 36 });
-
       // Main Bento Row: Left Hero Product Tile (58%) + Right Info & Price Stack (42%)
       const row1Y = pad + topBarH + gap;
       const row1H = 590 + Math.round(dH * 0.65);
       const leftW = 574, rightW = W - pad * 2 - gap - leftW;
       const rightX = pad + leftW + gap;
-
       // Left Hero Tile with radial studio rim light
       rrect(pad, row1Y, leftW, row1H, 28);
       const hg = ctx.createRadialGradient(pad + leftW / 2, row1Y + row1H * 0.48, 20, pad + leftW / 2, row1Y + row1H * 0.48, 340);
@@ -10348,7 +10234,6 @@ function createLuxProduct20Engine(deps) {
       ctx.fillStyle = hg; ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,0.09)'; ctx.lineWidth = 1.2; ctx.stroke();
       v14DrawProduct(pad + 26, row1Y + 26, leftW - 52, row1H - 52, { pad: 0.90, shadowRGB: '0,0,0', shadowAlpha: 0.45 });
-
       // Right Top Tile: Title & Subtitle
       const rtH = 356 + Math.round(dH * 0.4);
       rrect(rightX, row1Y, rightW, rtH, 28);
@@ -10371,7 +10256,6 @@ function createLuxProduct20Engine(deps) {
       ctx.fillText(d.subL1, rx, row1Y + 236 + tY + gY, rightW - 56);
       if (d.subL2) ctx.fillText(d.subL2, rx, row1Y + 272 + tY + gY * 1.3, rightW - 56);
       ctx.restore();
-
       // Right Bottom Tile: Gold-Accented Price Bento Card
       const rbY = row1Y + rtH + gap;
       const rbH = row1H - rtH - gap;
@@ -10395,7 +10279,6 @@ function createLuxProduct20Engine(deps) {
         ctx.beginPath(); ctx.moveTo(rightX + rightW / 2 + tX - ow / 2, oy); ctx.lineTo(rightX + rightW / 2 + tX + ow / 2, oy); ctx.stroke();
       }
       ctx.restore();
-
       // Row 2: 3 Equal Bento Feature Tiles
       const row2Y = row1Y + row1H + gap;
       const row2H = 148 + Math.round(dH * 0.25);
@@ -10414,7 +10297,6 @@ function createLuxProduct20Engine(deps) {
         ctx.fillText(f, bx + bW / 2, row2Y + row2H * 0.64, bW - 28);
         ctx.restore();
       });
-
       // Bottom Footer Tile
       const fy = row2Y + row2H + gap;
       const fh = H - fy - pad;
@@ -10422,18 +10304,15 @@ function createLuxProduct20Engine(deps) {
       ctx.fillStyle = '#141820'; ctx.fill();
       v14DrawFooterLine(W / 2 + tX, fy + Math.max(54, fh) / 2, d.website, d.phone, { color: '#94A3B8', font: '600 17px "Plus Jakarta Sans", "Cairo", sans-serif' });
     },
-
     // L03: Editorial Magazine Cover (Giant Subtle Watermark + Double Gold Frame + Asymmetric Footer)
     3() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       ctx.fillStyle = '#F7F3EB'; ctx.fillRect(0, 0, W, H);
-
       // Subtle architectural double gold hairline frame
       ctx.strokeStyle = 'rgba(161,128,76,0.42)'; ctx.lineWidth = 1.5;
       ctx.strokeRect(32, 32, W - 64, H - 64);
       ctx.strokeStyle = 'rgba(161,128,76,0.20)'; ctx.lineWidth = 1;
       ctx.strokeRect(42, 42, W - 84, H - 84);
-
       // Giant ultra-subtle editorial watermark behind product
       ctx.save();
       ctx.font = v14Font('900 220px "Plus Jakarta Sans", "Cairo", sans-serif', 'watermark');
@@ -10441,23 +10320,18 @@ function createLuxProduct20Engine(deps) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText((d.watermark || d.titleL1 || 'LUXE').toUpperCase(), W / 2, 420 + dH * 0.35, W - 90);
       ctx.restore();
-
       // Top Editorial Masthead
       v14DrawStoreMark(76, 86, 'left', d.store, d.brandTag, '#1C1917', '#A1804C', '800 24px "Plus Jakarta Sans", "Cairo", sans-serif', false, 440);
       if (d.badge) v14DrawBadge(W - 76, 86, d.badge, 'right', { bg: '#A1804C', color: '#FFFFFF', font: '700 16px "Cairo", sans-serif', h: 36, radius: 6 });
-
       // Hairline under masthead
       ctx.strokeStyle = 'rgba(28,25,23,0.12)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(64, 126); ctx.lineTo(W - 64, 126); ctx.stroke();
-
       // Oversized Hero Product
       v14DrawProduct(150, 146, W - 300, 540 + dH * 0.65, { pad: 0.92, shadowRGB: '38,30,22', shadowAlpha: 0.24 });
-
       // Asymmetric Editorial Footer Divider
       const divY = 720 + Math.round(dH * 0.68);
       ctx.strokeStyle = 'rgba(28,25,23,0.16)'; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(68, divY); ctx.lineTo(W - 68, divY); ctx.stroke();
-
       // Right: Bold Title + Subtitle + Feature Bullets
       ctx.save();
       ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
@@ -10474,32 +10348,26 @@ function createLuxProduct20Engine(deps) {
       const pLine = d.promoArr.slice(0, 3).join('   |   ');
       ctx.fillText(pLine, W - 72 + tX, divY + 158 + tY + gY * 1.4, 580);
       ctx.restore();
-
       // Left: Matte Espresso Price Plaque
       v14DrawPriceBox(72 + tX, divY + 34, 290, 142, 16, d.price, d.oldPrice, {
         bg: '#1C1917', border: '#A1804C', priceFont: '900 36px "Cairo", sans-serif', priceColor: '#F7E7CE',
         oldFont: '500 18px "Cairo", sans-serif', oldColor: 'rgba(247,231,206,0.55)'
       });
-
       v14DrawFooterLine(W / 2 + tX, H - 72, d.website, d.phone, { color: '#786B5D', font: '600 17px "Plus Jakarta Sans", "Cairo", sans-serif' });
     },
-
     // L04: Floating Glass Disc (Royal Sapphire + Luminous Levitation Disc + Platinum Accents)
     4() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       const bg = ctx.createLinearGradient(0, 0, W, H);
       bg.addColorStop(0, '#071124'); bg.addColorStop(0.55, '#0F2242'); bg.addColorStop(1, '#081326');
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-
       // Ambient sapphire halo behind product
       const halo = ctx.createRadialGradient(W / 2, 430 + dH * 0.35, 30, W / 2, 430 + dH * 0.35, 420);
       halo.addColorStop(0, 'rgba(96,165,250,0.28)');
       halo.addColorStop(0.55, 'rgba(59,130,246,0.08)');
       halo.addColorStop(1, 'rgba(7,17,36,0)');
       ctx.fillStyle = halo; ctx.fillRect(0, 0, W, H);
-
       v14DrawStoreMark(W / 2, 72, 'center', d.store, d.brandTag, '#F1F5F9', '#60A5FA', '800 26px "Plus Jakarta Sans", "Cairo", sans-serif', true, 600);
-
       // Title & Subtitle top-centered in crisp platinum
       ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = v14Font('900 48px "Cairo", "Plus Jakarta Sans", sans-serif', 'title');
@@ -10511,7 +10379,6 @@ function createLuxProduct20Engine(deps) {
         ctx.fillText(d.subtitle, W / 2 + tX, 206 + tY + gY, 860);
       }
       ctx.restore();
-
       // Luminous Frosted Glass Levitation Disc under product
       const discY = 678 + Math.round(dH * 0.62);
       ctx.save();
@@ -10531,16 +10398,13 @@ function createLuxProduct20Engine(deps) {
       ctx.fillStyle = dg; ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.6; ctx.stroke();
       ctx.restore();
-
       v14DrawProduct(210, 246, W - 420, discY - 224, { pad: 0.90, shadowRGB: '0,0,0', shadowAlpha: 0.42 });
       if (d.badge) v14DrawBadge(W - 84, 270, d.badge, 'right', { bg: 'rgba(255,255,255,0.10)', border: 'rgba(147,197,253,0.45)', color: '#E0F2FE', font: '700 16px "Cairo", sans-serif', h: 36 });
-
       // Frosted Bottom Deck: 3 Specs + Luminous Price Capsule
       const deckY = 764 + Math.round(dH * 0.72);
       rrect(64, deckY, W - 128, 218, 28);
       ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fill();
       ctx.strokeStyle = 'rgba(147,197,253,0.22)'; ctx.lineWidth = 1.2; ctx.stroke();
-
       drawLuxSpecRow(deckY + 56, d.promoArr, { color: '#E2E8F0', lineColor: 'rgba(147,197,253,0.25)', dotColor: '#60A5FA', margin: 92 });
       v14DrawPriceCapsule(W / 2 + tX, deckY + 148, 390, 64, d.price, d.oldPrice, {
         bg: '#2563EB', border: 'rgba(191,219,254,0.55)', priceFont: '900 32px "Cairo", sans-serif', priceColor: '#FFFFFF',
@@ -10548,23 +10412,19 @@ function createLuxProduct20Engine(deps) {
       });
       v14DrawFooterLine(W / 2 + tX, H - 46, d.website, d.phone, { color: '#94A3B8', font: '600 17px "Plus Jakarta Sans", "Cairo", sans-serif' });
     },
-
     // L05: Stepped Bronze Gallery Stage (Warm Sandstone + 2-Tier Architectural Plinth)
     5() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       const bg = ctx.createLinearGradient(0, 0, 0, H);
       bg.addColorStop(0, '#F3EEE6'); bg.addColorStop(1, '#E4DACA');
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-
       // Subtle vertical architectural wall flutes on left & right edges
       ctx.fillStyle = 'rgba(120,98,74,0.05)';
       for (let i = 0; i < 4; i++) {
         ctx.fillRect(28 + i * 22, 0, 10, H);
         ctx.fillRect(W - 38 - i * 22, 0, 10, H);
       }
-
       v14DrawStoreMark(W / 2, 68, 'center', d.store, d.brandTag, '#2B2118', '#8C5E34', '800 26px "Plus Jakarta Sans", "Cairo", sans-serif', false, 600);
-
       // 2-Tier Stepped Architectural Gallery Stage
       const stageTop = 588 + Math.round(dH * 0.52);
       // Lower wide slab
@@ -10584,16 +10444,13 @@ function createLuxProduct20Engine(deps) {
       ctx.fillStyle = s2; ctx.fill();
       ctx.strokeStyle = 'rgba(200,155,103,0.55)'; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.restore();
-
       v14DrawProduct(200, 124, W - 400, stageTop - 104, { pad: 0.90, shadowRGB: '43,33,24', shadowAlpha: 0.25 });
       if (d.badge) v14DrawBadge(W - 134, 144, d.badge, 'right', { bg: '#8C5E34', color: '#FFFFFF', font: '700 16px "Cairo", sans-serif', h: 36 });
-
       // Bottom Split Luxury Card
       const cardY = stageTop + 148;
       rrect(86, cardY, W - 172, 236, 24);
       ctx.fillStyle = '#FFFDF9'; ctx.fill();
       ctx.strokeStyle = 'rgba(140,94,52,0.22)'; ctx.lineWidth = 1.4; ctx.stroke();
-
       ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       ctx.font = v14Font('900 40px "Cairo", "Plus Jakarta Sans", sans-serif', 'title');
       ctx.fillStyle = '#2B2118';
@@ -10604,25 +10461,20 @@ function createLuxProduct20Engine(deps) {
         ctx.fillText(d.subtitle, W - 122 + tX, cardY + 106 + tY + gY, 520);
       }
       ctx.restore();
-
       v14DrawPriceBox(120 + tX, cardY + 32, 256, 108, 16, d.price, d.oldPrice, {
         bg: '#2B2118', border: '#C89B67', priceFont: '900 32px "Cairo", sans-serif', priceColor: '#F5E4CE',
         oldFont: '500 16px "Cairo", sans-serif', oldColor: 'rgba(245,228,206,0.55)'
       });
-
       // Divider + 3 Specs inside card
       ctx.strokeStyle = 'rgba(140,94,52,0.16)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(120, cardY + 160); ctx.lineTo(W - 120, cardY + 160); ctx.stroke();
       drawLuxSpecRow(cardY + 198, d.promoArr, { color: '#4A3828', lineColor: 'rgba(140,94,52,0.26)', margin: 120, font: '700 18px "Cairo", sans-serif' });
-
       v14DrawFooterLine(W / 2 + tX, H - 46, d.website, d.phone, { color: '#6E5A47', font: '600 17px "Plus Jakarta Sans", "Cairo", sans-serif' });
     },
-
     // L06: Bordeaux & Champagne Angled Split (High-Fashion Heritage Luxury)
     6() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       ctx.fillStyle = '#FAF5EE'; ctx.fillRect(0, 0, W, H);
-
       // Rich Burgundy Bordeaux upper architectural polygon
       ctx.save();
       ctx.beginPath();
@@ -10634,10 +10486,8 @@ function createLuxProduct20Engine(deps) {
       ctx.strokeStyle = '#D4AF37'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(0, 500 + dH * 0.2); ctx.lineTo(W, 400 + dH * 0.2); ctx.stroke();
       ctx.restore();
-
       v14DrawStoreMark(W - 72, 68, 'right', d.store, d.brandTag, '#FAF5EE', '#D4AF37', '800 25px "Plus Jakarta Sans", "Cairo", sans-serif', true, 480);
       if (d.badge) v14DrawBadge(72, 68, d.badge, 'left', { bg: 'rgba(212,175,55,0.20)', border: '#D4AF37', color: '#F6E2A2', font: '700 16px "Cairo", sans-serif', h: 36 });
-
       // Bold Champagne Headline on Burgundy Top
       ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       ctx.font = v14Font('900 48px "Cairo", "Plus Jakarta Sans", sans-serif', 'title');
@@ -10649,10 +10499,8 @@ function createLuxProduct20Engine(deps) {
         ctx.fillText(d.subtitle, W - 72 + tX, 222 + tY + gY, 880);
       }
       ctx.restore();
-
       // Hero Product bridging the diagonal seam dramatically!
       v14DrawProduct(210, 256, W - 420, 486 + dH * 0.58, { pad: 0.90, shadowRGB: '58,18,30', shadowAlpha: 0.28 });
-
       // Spec Strip & Bordeaux-Gold Price Capsule on Champagne Floor
       drawLuxSpecRow(790 + dH * 0.68 + tY + gY, d.promoArr, { color: '#3B121E', lineColor: 'rgba(74,21,37,0.22)', dotColor: '#B88A44' });
       v14DrawPriceCapsule(W / 2 + tX, 892 + dH * 0.80, 390, 68, d.price, d.oldPrice, {
@@ -10661,13 +10509,11 @@ function createLuxProduct20Engine(deps) {
       });
       drawLuxFooterPill(W / 2 + tX, H - 62, d.website, d.phone, { bg: '#EFE6D8', color: '#3B121E', border: 'rgba(74,21,37,0.16)' });
     },
-
     // L07: Ivory & Sage Bento Grid (Light Architectural Bento System)
     7() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       ctx.fillStyle = '#EFEFE8'; ctx.fillRect(0, 0, W, H);
       const pad = 40, gap = 18;
-
       // Top Brand + Title Bento Card
       const topH = 178;
       rrect(pad, pad, W - pad * 2, topH, 26);
@@ -10684,19 +10530,16 @@ function createLuxProduct20Engine(deps) {
         ctx.fillText(d.subtitle, W / 2 + tX, pad + 148 + tY + gY, 860);
       }
       ctx.restore();
-
       // Middle Bento: Left Hero Product Card (62%) + Right 3 Stacked Spec Cards (38%)
       const midY = pad + topH + gap;
       const midH = 560 + Math.round(dH * 0.65);
       const leftW = 616, rightW = W - pad * 2 - gap - leftW;
       const rightX = pad + leftW + gap;
-
       rrect(pad, midY, leftW, midH, 28);
       ctx.fillStyle = '#FFFFFF'; ctx.fill();
       ctx.strokeStyle = 'rgba(42,63,53,0.10)'; ctx.stroke();
       if (d.badge) v14DrawBadge(pad + leftW - 22, midY + 40, d.badge, 'right', { bg: '#E6F0EB', color: '#2A3F35', font: '700 16px "Cairo", sans-serif', h: 36 });
       v14DrawProduct(pad + 26, midY + 46, leftW - 52, midH - 72, { pad: 0.90, shadowRGB: '30,45,38', shadowAlpha: 0.22 });
-
       const feats = d.promoArr.slice(0, 3);
       const cellH = (midH - gap * 2) / 3;
       feats.forEach((f, i) => {
@@ -10713,7 +10556,6 @@ function createLuxProduct20Engine(deps) {
         ctx.fillText(f, rightX + rightW - 28, cy + cellH * 0.62, rightW - 52);
         ctx.restore();
       });
-
       // Bottom Full-Width Deep Sage Price & Contact Bento Bar
       const botY = midY + midH + gap;
       const botH = H - botY - pad;
@@ -10721,7 +10563,6 @@ function createLuxProduct20Engine(deps) {
       const sg = ctx.createLinearGradient(pad, botY, W - pad, botY + botH);
       sg.addColorStop(0, '#1E2D26'); sg.addColorStop(1, '#2D473B');
       ctx.fillStyle = sg; ctx.fill();
-
       // Left Price Pill inside bar
       v14DrawPriceBox(pad + 26, botY + (botH - 96) / 2, 310, 96, 18, d.price, d.oldPrice, {
         bg: '#FFFFFF', priceFont: '900 32px "Cairo", sans-serif', priceColor: '#1E2D26',
@@ -10735,12 +10576,10 @@ function createLuxProduct20Engine(deps) {
       ctx.fillText(v14FormatFooter(d.website, d.phone, '  •  '), W - pad - 34, botY + botH * 0.68, 540);
       ctx.restore();
     },
-
     // L08: Architectural Arch Niche (Sculpted Recessed Travertine Arch Gallery)
     8() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       ctx.fillStyle = '#FAF6F0'; ctx.fillRect(0, 0, W, H);
-
       // Sculpted Recessed Arch Niche centered
       const archW = 660, archX = (W - archW) / 2, archTop = 114, archBot = 678 + Math.round(dH * 0.58);
       ctx.save();
@@ -10755,16 +10594,12 @@ function createLuxProduct20Engine(deps) {
       // Subtle inner arch depth shadow
       ctx.strokeStyle = 'rgba(130,108,82,0.28)'; ctx.lineWidth = 2; ctx.stroke();
       ctx.restore();
-
       v14DrawStoreMark(W / 2, 64, 'center', d.store, d.brandTag, '#332920', '#9D7B56', '800 25px "Plus Jakarta Sans", "Cairo", sans-serif', false, 580);
       if (d.badge) v14DrawBadge(W / 2, archTop + 56, d.badge, 'center', { bg: '#FFFFFF', border: 'rgba(157,123,86,0.35)', color: '#5C4733', font: '700 16px "Cairo", sans-serif', h: 36 });
-
       v14DrawProduct(archX + 60, archTop + 90, archW - 120, archBot - archTop - 110, { pad: 0.90, shadowRGB: '51,41,32', shadowAlpha: 0.25 });
-
       // Crisp horizontal shelf line under arch
       ctx.strokeStyle = '#9D7B56'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(140, archBot); ctx.lineTo(W - 140, archBot); ctx.stroke();
-
       // Clean Centered Editorial Typography below arch
       ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = v14Font('900 46px "Cairo", "Plus Jakarta Sans", sans-serif', 'title');
@@ -10776,7 +10611,6 @@ function createLuxProduct20Engine(deps) {
         ctx.fillText(d.subtitle, W / 2 + tX, archBot + 108 + tY + gY, 860);
       }
       ctx.restore();
-
       drawLuxSpecRow(archBot + 162 + tY + gY, d.promoArr, { color: '#5C4733', lineColor: 'rgba(157,123,86,0.30)', margin: 110, font: '700 19px "Cairo", sans-serif' });
       v14DrawPriceCapsule(W / 2 + tX, archBot + 248 + Math.round(dH * 0.2), 370, 64, d.price, d.oldPrice, {
         bg: '#332920', priceFont: '900 30px "Cairo", sans-serif', priceColor: '#FAF6F0',
@@ -10784,23 +10618,19 @@ function createLuxProduct20Engine(deps) {
       });
       v14DrawFooterLine(W / 2 + tX, H - 46, d.website, d.phone, { color: '#7A6856', font: '600 17px "Plus Jakarta Sans", "Cairo", sans-serif' });
     },
-
     // L09: Brushed Titanium Industrial Frame (Leica / Rimowa Precision Metal Aesthetic)
     9() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       const bg = ctx.createLinearGradient(0, 0, W, H);
       bg.addColorStop(0, '#E6E9EE'); bg.addColorStop(0.5, '#F4F6F9'); bg.addColorStop(1, '#D5DBE3');
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-
       // Precision machined inner frame + corner L-brackets
       ctx.strokeStyle = 'rgba(15,23,42,0.12)'; ctx.lineWidth = 1;
       ctx.strokeRect(46, 46, W - 92, H - 92);
       drawCornerPins(46, 46, W - 92, H - 92, 28, '#0F172A', 3);
-
       // Top Industrial Bar
       v14DrawStoreMark(84, 92, 'left', d.store, d.brandTag, '#0F172A', '#E11D48', '800 24px "Plus Jakarta Sans", "Cairo", sans-serif', false, 460);
       if (d.badge) v14DrawBadge(W - 84, 92, d.badge, 'right', { bg: '#E11D48', color: '#FFFFFF', font: '700 16px "Cairo", sans-serif', h: 36, radius: 6 });
-
       // Precision Technical Title
       ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = v14Font('900 50px "Plus Jakarta Sans", "Cairo", sans-serif', 'title');
@@ -10812,7 +10642,6 @@ function createLuxProduct20Engine(deps) {
         ctx.fillText(d.subtitle, W / 2 + tX, 228 + tY + gY, 840);
       }
       ctx.restore();
-
       // Subtle machined circular target reticle behind hero product
       const cy = 492 + Math.round(dH * 0.4);
       ctx.save();
@@ -10821,9 +10650,7 @@ function createLuxProduct20Engine(deps) {
       ctx.setLineDash([6, 8]);
       ctx.beginPath(); ctx.arc(W / 2, cy, 250, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
-
       v14DrawProduct(200, 268, W - 400, 444 + dH * 0.55, { pad: 0.90, shadowRGB: '15,23,42', shadowAlpha: 0.28 });
-
       // Bottom Anodized Spec & Price Bar
       const barY = 762 + Math.round(dH * 0.72);
       drawLuxSpecRow(barY, d.promoArr, { color: '#1E293B', lineColor: 'rgba(15,23,42,0.22)', dotColor: '#E11D48', margin: 92 });
@@ -10833,28 +10660,23 @@ function createLuxProduct20Engine(deps) {
       });
       v14DrawFooterLine(W / 2 + tX, H - 78, d.website, d.phone, { color: '#475569', font: '700 17px "Plus Jakarta Sans", "Cairo", sans-serif' });
     },
-
     // L10: Noir Velvet & 24K Gold (Dramatic Volumetric Golden Spotlight)
     10() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       ctx.fillStyle = '#09090B'; ctx.fillRect(0, 0, W, H);
-
       // Dramatic golden volumetric spotlight from top center
       const cone = ctx.createRadialGradient(W / 2, 160, 20, W / 2, 470 + dH * 0.3, 480);
       cone.addColorStop(0, 'rgba(212,175,55,0.24)');
       cone.addColorStop(0.5, 'rgba(212,175,55,0.06)');
       cone.addColorStop(1, 'rgba(9,9,11,0)');
       ctx.fillStyle = cone; ctx.fillRect(0, 0, W, H);
-
       // 24K Gold Double Hairline Frame
       ctx.strokeStyle = 'rgba(212,175,55,0.55)'; ctx.lineWidth = 1.5;
       rrect(30, 30, W - 60, H - 60, 18); ctx.stroke();
       ctx.strokeStyle = 'rgba(212,175,55,0.22)'; ctx.lineWidth = 1;
       rrect(40, 40, W - 80, H - 80, 14); ctx.stroke();
-
       v14DrawStoreMark(W / 2, 82, 'center', d.store, d.brandTag, '#F7E7CE', '#D4AF37', '800 26px "Plus Jakarta Sans", "Cairo", sans-serif', true, 600);
       if (d.badge) v14DrawBadge(W - 72, 82, d.badge, 'right', { bg: 'rgba(212,175,55,0.16)', border: '#D4AF37', color: '#F3D77A', font: '700 16px "Cairo", sans-serif', h: 36 });
-
       // Dark Obsidian Pedestal with Gold Rim
       const plinthY = 602 + Math.round(dH * 0.56);
       drawPedestal(W / 2, plinthY, 260, 34, 62, {
@@ -10862,7 +10684,6 @@ function createLuxProduct20Engine(deps) {
         rim: 'rgba(212,175,55,0.65)', shadow: 'rgba(0,0,0,0.65)'
       });
       v14DrawProduct(200, 142, W - 400, plinthY - 124, { pad: 0.90, shadowRGB: '0,0,0', shadowAlpha: 0.52 });
-
       ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = v14Font('900 48px "Cairo", "Plus Jakarta Sans", sans-serif', 'title');
       ctx.fillStyle = '#FFFFFF';
@@ -10873,7 +10694,6 @@ function createLuxProduct20Engine(deps) {
         ctx.fillText(d.subtitle, W / 2 + tX, 796 + dH * 0.66 + tY + gY, 860);
       }
       ctx.restore();
-
       drawLuxSpecRow(854 + dH * 0.72 + tY + gY, d.promoArr, { color: '#D6D3D1', lineColor: 'rgba(212,175,55,0.32)', dotColor: '#D4AF37' });
       v14DrawPriceCapsule(W / 2 + tX, 944 + dH * 0.85, 390, 66, d.price, d.oldPrice, {
         bg: '#D4AF37', priceFont: '900 32px "Cairo", sans-serif', priceColor: '#09090B',
@@ -10881,7 +10701,6 @@ function createLuxProduct20Engine(deps) {
       });
       v14DrawFooterLine(W / 2 + tX, H - 56, d.website, d.phone, { color: '#A8A29E', font: '600 17px "Plus Jakarta Sans", "Cairo", sans-serif' });
     },
-
     // L11: Frosted Glass Aura Card (Luminous Soft Pearl-Champagne Mesh + Glass Showcase)
     11() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
@@ -10896,7 +10715,6 @@ function createLuxProduct20Engine(deps) {
       const m3 = ctx.createRadialGradient(540, 920, 40, 540, 920, 560);
       m3.addColorStop(0, 'rgba(253,230,138,0.45)'); m3.addColorStop(1, 'rgba(253,230,138,0)');
       ctx.fillStyle = m3; ctx.fillRect(0, 0, W, H);
-
       // Main Frosted Glass Container
       ctx.save();
       ctx.shadowColor = 'rgba(15,23,42,0.09)'; ctx.shadowBlur = 42; ctx.shadowOffsetY = 18;
@@ -10905,10 +10723,8 @@ function createLuxProduct20Engine(deps) {
       ctx.shadowColor = 'transparent';
       ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 2.2; ctx.stroke();
       ctx.restore();
-
       v14DrawStoreMark(W / 2, 108, 'center', d.store, d.brandTag, '#1E293B', '#6366F1', '800 25px "Plus Jakarta Sans", "Cairo", sans-serif', false, 560);
       if (d.badge) v14DrawBadge(W - 96, 108, d.badge, 'right', { bg: '#FFFFFF', color: '#4F46E5', border: 'rgba(99,102,241,0.22)', font: '700 16px "Cairo", sans-serif', h: 36 });
-
       ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = v14Font('900 46px "Cairo", "Plus Jakarta Sans", sans-serif', 'title');
       ctx.fillStyle = '#0F172A';
@@ -10919,9 +10735,7 @@ function createLuxProduct20Engine(deps) {
         ctx.fillText(d.subtitle, W / 2 + tX, 236 + tY + gY, 800);
       }
       ctx.restore();
-
       v14DrawProduct(210, 266, W - 420, 446 + dH * 0.58, { pad: 0.90, shadowRGB: '30,41,59', shadowAlpha: 0.22 });
-
       // Translucent White Feature Pills
       const feats = d.promoArr.slice(0, 3);
       const pillY = 762 + Math.round(dH * 0.66);
@@ -10937,26 +10751,22 @@ function createLuxProduct20Engine(deps) {
         ctx.fillText(f, px + pW / 2, pillY + 1, pW - 24);
         ctx.restore();
       });
-
       v14DrawPriceCapsule(W / 2 + tX, 876 + dH * 0.78, 390, 68, d.price, d.oldPrice, {
         bg: '#0F172A', priceFont: '900 32px "Cairo", sans-serif', priceColor: '#FFFFFF',
         oldFont: '500 18px "Cairo", sans-serif', oldColor: 'rgba(255,255,255,0.58)'
       });
       v14DrawFooterLine(W / 2 + tX, H - 84, d.website, d.phone, { color: '#475569', font: '600 17px "Plus Jakarta Sans", "Cairo", sans-serif' });
     },
-
     // L12: Heritage Emerald & Antique Gold (Royal Boutique Arch & Deep Emerald Sheen)
     12() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       const bg = ctx.createLinearGradient(0, 0, W, H);
       bg.addColorStop(0, '#07221B'); bg.addColorStop(0.5, '#0D3328'); bg.addColorStop(1, '#061A14');
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-
       // Radiant emerald-gold glow behind product
       const gl = ctx.createRadialGradient(W / 2, 460 + dH * 0.35, 30, W / 2, 460 + dH * 0.35, 390);
       gl.addColorStop(0, 'rgba(52,211,153,0.18)'); gl.addColorStop(1, 'rgba(6,26,20,0)');
       ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
-
       // Antique gold geometric arch outline framing product
       ctx.save();
       ctx.strokeStyle = 'rgba(212,175,55,0.45)'; ctx.lineWidth = 1.8;
@@ -10967,12 +10777,9 @@ function createLuxProduct20Engine(deps) {
       ctx.closePath();
       ctx.stroke();
       ctx.restore();
-
       v14DrawStoreMark(W / 2, 70, 'center', d.store, d.brandTag, '#FAF5E8', '#D4AF37', '800 26px "Plus Jakarta Sans", "Cairo", sans-serif', true, 600);
       if (d.badge) v14DrawBadge(W / 2, 134, d.badge, 'center', { bg: 'rgba(212,175,55,0.18)', border: '#D4AF37', color: '#F6E2A2', font: '700 16px "Cairo", sans-serif', h: 34 });
-
       v14DrawProduct(210, 178, W - 420, 490 + dH * 0.54, { pad: 0.90, shadowRGB: '0,0,0', shadowAlpha: 0.48 });
-
       ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = v14Font('900 46px "Cairo", "Plus Jakarta Sans", sans-serif', 'title');
       ctx.fillStyle = '#FFFFFF';
@@ -10983,7 +10790,6 @@ function createLuxProduct20Engine(deps) {
         ctx.fillText(d.subtitle, W / 2 + tX, 796 + dH * 0.65 + tY + gY, 860);
       }
       ctx.restore();
-
       drawLuxSpecRow(852 + dH * 0.72 + tY + gY, d.promoArr, { color: '#E2E8F0', lineColor: 'rgba(212,175,55,0.32)', dotColor: '#D4AF37' });
       v14DrawPriceCapsule(W / 2 + tX, 944 + dH * 0.84, 390, 66, d.price, d.oldPrice, {
         bg: '#FAF5E8', border: '#D4AF37', priceFont: '900 32px "Cairo", sans-serif', priceColor: '#07221B',
@@ -10991,27 +10797,22 @@ function createLuxProduct20Engine(deps) {
       });
       v14DrawFooterLine(W / 2 + tX, H - 46, d.website, d.phone, { color: 'rgba(250,245,232,0.68)', font: '600 17px "Plus Jakarta Sans", "Cairo", sans-serif' });
     },
-
     // L13: Swiss Asymmetric Gallery (38% Charcoal Right Editorial Panel + 62% Sunlit Left Stage)
     13() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       ctx.fillStyle = '#FAF9F5'; ctx.fillRect(0, 0, W, H);
-
       const panelW = 436, panelX = W - panelW;
       ctx.fillStyle = '#14171D'; ctx.fillRect(panelX, 0, panelW, H);
       // Thin satin gold vertical divider
       ctx.fillStyle = '#D4AF37'; ctx.fillRect(panelX, 0, 4, H);
-
       // Left 60% Sunlit Gallery Stage
       v14DrawProduct(44, 130, panelX - 88, H - 270, { pad: 0.92, shadowRGB: '20,23,29', shadowAlpha: 0.24 });
       drawLuxFooterPill(panelX / 2, H - 68, d.website, d.phone, { bg: '#FFFFFF', color: '#14171D', border: 'rgba(20,23,29,0.14)', shadow: 'rgba(0,0,0,0.06)' });
-
       // Right 40% Charcoal Editorial Column (with strict 42px inner padding)
       const rx = W - 44 + tX;
       const maxColW = panelW - 84;
       v14DrawStoreMark(rx, 80, 'right', d.store, d.brandTag, '#FFFFFF', '#D4AF37', '800 22px "Plus Jakarta Sans", "Cairo", sans-serif', true, maxColW);
       if (d.badge) v14DrawBadge(rx, 152, d.badge, 'right', { bg: 'rgba(212,175,55,0.18)', border: '#D4AF37', color: '#F3D77A', font: '700 16px "Cairo", sans-serif', h: 36 });
-
       ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       ctx.font = v14Font('900 42px "Cairo", "Plus Jakarta Sans", sans-serif', 'title');
       ctx.fillStyle = '#FFFFFF';
@@ -11024,10 +10825,8 @@ function createLuxProduct20Engine(deps) {
       ctx.fillStyle = '#94A3B8';
       ctx.fillText(d.subL1, rx, 378 + tY + gY, maxColW);
       if (d.subL2) ctx.fillText(d.subL2, rx, 414 + tY + gY * 1.3, maxColW);
-
       // Gold hairline separator
       ctx.fillStyle = 'rgba(212,175,55,0.45)'; ctx.fillRect(rx - 72, 460 + tY + gY, 72, 2.5);
-
       // Clean stacked feature list
       d.promoArr.slice(0, 3).forEach((p, i) => {
         const py = 516 + tY + gY + i * (58 + Math.round(gY * 0.5));
@@ -11038,21 +10837,18 @@ function createLuxProduct20Engine(deps) {
         ctx.fillText(p, rx - 22, py, maxColW - 24);
       });
       ctx.restore();
-
       // Gold-accented Price Box at bottom of editorial column
       v14DrawPriceBox(panelX + 42, H - 188, panelW - 84, 124, 20, d.price, d.oldPrice, {
         bg: '#D4AF37', priceFont: '900 36px "Cairo", sans-serif', priceColor: '#14171D',
         oldFont: '600 18px "Cairo", sans-serif', oldColor: 'rgba(20,23,29,0.62)'
       });
     },
-
     // L14: Halo Ring Podium — Brushed Copper (Smoked Espresso + Glowing Copper Ring)
     14() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       const bg = ctx.createRadialGradient(W / 2, 440 + dH * 0.35, 40, W / 2, 440 + dH * 0.35, 680);
       bg.addColorStop(0, '#2B201C'); bg.addColorStop(1, '#120D0B');
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-
       // Glowing Brushed-Copper Halo Ring behind hero product
       const ry = 468 + Math.round(dH * 0.38);
       ctx.save();
@@ -11063,10 +10859,8 @@ function createLuxProduct20Engine(deps) {
       ctx.strokeStyle = 'rgba(217,138,84,0.22)'; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.arc(W / 2, ry, 266, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
-
       v14DrawStoreMark(W / 2, 68, 'center', d.store, d.brandTag, '#F5EAE2', '#D98A54', '800 25px "Plus Jakarta Sans", "Cairo", sans-serif', true, 600);
       if (d.badge) v14DrawBadge(W - 68, 68, d.badge, 'right', { bg: 'rgba(217,138,84,0.18)', border: '#D98A54', color: '#F3C5A2', font: '700 16px "Cairo", sans-serif', h: 36 });
-
       ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = v14Font('900 46px "Cairo", "Plus Jakarta Sans", sans-serif', 'title');
       ctx.fillStyle = '#FFFFFF';
@@ -11077,9 +10871,7 @@ function createLuxProduct20Engine(deps) {
         ctx.fillText(d.subtitle, W / 2 + tX, 198 + tY + gY, 840);
       }
       ctx.restore();
-
       v14DrawProduct(220, ry - 224, W - 440, 448, { pad: 0.90, shadowRGB: '0,0,0', shadowAlpha: 0.55 });
-
       drawLuxSpecRow(788 + dH * 0.72 + tY + gY, d.promoArr, { color: '#E8D8CD', lineColor: 'rgba(217,138,84,0.32)', dotColor: '#D98A54' });
       v14DrawPriceCapsule(W / 2 + tX, 892 + dH * 0.82, 390, 68, d.price, d.oldPrice, {
         bg: '#D98A54', priceFont: '900 32px "Cairo", sans-serif', priceColor: '#120D0B',
@@ -11087,21 +10879,17 @@ function createLuxProduct20Engine(deps) {
       });
       v14DrawFooterLine(W / 2 + tX, H - 52, d.website, d.phone, { color: '#B49A8A', font: '600 17px "Plus Jakarta Sans", "Cairo", sans-serif' });
     },
-
     // L15: Terracotta & Linen Boutique (Warm Mediterranean Architectural Band + Floating Seal)
     15() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       ctx.fillStyle = '#F9F5EE'; ctx.fillRect(0, 0, W, H);
-
       // Warm Terracotta Top Architectural Band
       const bandH = 290;
       const tg = ctx.createLinearGradient(0, 0, W, bandH);
       tg.addColorStop(0, '#B85D43'); tg.addColorStop(1, '#964631');
       ctx.fillStyle = tg; ctx.fillRect(0, 0, W, bandH);
-
       v14DrawStoreMark(W / 2, 64, 'center', d.store, d.brandTag, '#FFFDF9', '#F6D3B5', '800 25px "Plus Jakarta Sans", "Cairo", sans-serif', true, 600);
       if (d.badge) v14DrawBadge(72, 64, d.badge, 'left', { bg: 'rgba(255,255,255,0.18)', color: '#FFFFFF', font: '700 16px "Cairo", sans-serif', h: 36 });
-
       ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = v14Font('900 48px "Cairo", "Plus Jakarta Sans", sans-serif', 'title');
       ctx.fillStyle = '#FFFFFF';
@@ -11112,7 +10900,6 @@ function createLuxProduct20Engine(deps) {
         ctx.fillText(d.subtitle, W / 2 + tX, 212 + tY + gY, 860);
       }
       ctx.restore();
-
       // Cream Linen Arch Card rising cleanly into the terracotta band
       const cardY = 258, cardH = 540 + Math.round(dH * 0.62);
       ctx.save();
@@ -11122,9 +10909,7 @@ function createLuxProduct20Engine(deps) {
       ctx.shadowColor = 'transparent';
       ctx.strokeStyle = 'rgba(184,93,67,0.18)'; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.restore();
-
       v14DrawProduct(170, cardY + 28, W - 340, cardH - 56, { pad: 0.90, shadowRGB: '100,48,34', shadowAlpha: 0.22 });
-
       // Spec Strip & Terracotta Price Capsule below card
       drawLuxSpecRow(cardY + cardH + 54 + tY + gY, d.promoArr, { color: '#5A3428', lineColor: 'rgba(184,93,67,0.28)', dotColor: '#B85D43' });
       v14DrawPriceCapsule(W / 2 + tX, cardY + cardH + 146 + Math.round(dH * 0.18), 390, 66, d.price, d.oldPrice, {
@@ -11133,29 +10918,23 @@ function createLuxProduct20Engine(deps) {
       });
       v14DrawFooterLine(W / 2 + tX, H - 44, d.website, d.phone, { color: '#7D5A4F', font: '600 17px "Plus Jakarta Sans", "Cairo", sans-serif' });
     },
-
     // L16: Twin Horizon Split (60% Pearlescent Gallery Top + 40% Deep Anodized Slate Deck)
     16() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       const splitY = 626 + Math.round(dH * 0.56);
-
       // Top 58%: Bright Pearlescent Studio
       const tg = ctx.createLinearGradient(0, 0, 0, splitY);
       tg.addColorStop(0, '#FFFFFF'); tg.addColorStop(1, '#E8EDF4');
       ctx.fillStyle = tg; ctx.fillRect(0, 0, W, splitY);
-
       // Bottom 42%: Deep Anodized Executive Slate
       const bg = ctx.createLinearGradient(0, splitY, 0, H);
       bg.addColorStop(0, '#111827'); bg.addColorStop(1, '#090D16');
       ctx.fillStyle = bg; ctx.fillRect(0, splitY, W, H - splitY);
       // Crisp cyan-silver horizon trim
       ctx.fillStyle = '#38BDF8'; ctx.fillRect(0, splitY, W, 3.5);
-
       v14DrawStoreMark(W / 2, 64, 'center', d.store, d.brandTag, '#0F172A', '#0284C7', '800 25px "Plus Jakarta Sans", "Cairo", sans-serif', false, 600);
       if (d.badge) v14DrawBadge(W - 68, 64, d.badge, 'right', { bg: '#0F172A', color: '#38BDF8', font: '700 16px "Cairo", sans-serif', h: 36 });
-
       v14DrawProduct(180, 108, W - 360, splitY - 126, { pad: 0.90, shadowRGB: '15,23,42', shadowAlpha: 0.25 });
-
       // Executive Slate Bottom Deck
       ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       ctx.font = v14Font('900 44px "Cairo", "Plus Jakarta Sans", sans-serif', 'title');
@@ -11167,27 +10946,22 @@ function createLuxProduct20Engine(deps) {
         ctx.fillText(d.subtitle, W - 76 + tX, splitY + 120 + tY + gY, 560);
       }
       ctx.restore();
-
       v14DrawPriceBox(76 + tX, splitY + 38, 296, 114, 18, d.price, d.oldPrice, {
         bg: '#0284C7', priceFont: '900 34px "Cairo", sans-serif', priceColor: '#FFFFFF',
         oldFont: '500 17px "Cairo", sans-serif', oldColor: 'rgba(255,255,255,0.68)'
       });
-
       // Hairline + 3 Specs + Footer inside Slate Deck
       ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(76, splitY + 190); ctx.lineTo(W - 76, splitY + 190); ctx.stroke();
       drawLuxSpecRow(splitY + 244, d.promoArr, { color: '#E2E8F0', lineColor: 'rgba(56,189,248,0.28)', dotColor: '#38BDF8', margin: 84 });
       drawLuxFooterPill(W / 2 + tX, H - 64, d.website, d.phone, { bg: 'rgba(255,255,255,0.08)', color: '#CBD5E1', border: 'rgba(255,255,255,0.12)' });
     },
-
     // L17: Nordic Sand & Dark Walnut Pedestal Card (Scandinavian Industrial Luxury)
     17() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       ctx.fillStyle = '#EAE4DA'; ctx.fillRect(0, 0, W, H);
-
       v14DrawStoreMark(72, 70, 'left', d.store, d.brandTag, '#26211D', '#785A40', '800 24px "Plus Jakarta Sans", "Cairo", sans-serif', false, 460);
       if (d.badge) v14DrawBadge(W - 72, 70, d.badge, 'right', { bg: '#26211D', color: '#EAE4DA', font: '700 16px "Cairo", sans-serif', h: 36 });
-
       // Sleek floating dark-walnut pedestal bar behind lower third of product
       const barY = 532 + Math.round(dH * 0.45);
       ctx.save();
@@ -11198,10 +10972,8 @@ function createLuxProduct20Engine(deps) {
       ctx.fillStyle = wg; ctx.fill();
       ctx.shadowColor = 'transparent';
       ctx.restore();
-
       // Hero Product rising proudly above the dark walnut pedestal
       v14DrawProduct(180, 120, W - 360, barY + 76, { pad: 0.90, shadowRGB: '20,16,12', shadowAlpha: 0.34 });
-
       // Crisp Light Info Block Below Pedestal
       const infoY = barY + 188;
       ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
@@ -11214,21 +10986,17 @@ function createLuxProduct20Engine(deps) {
         ctx.fillText(d.subtitle, W - 88 + tX, infoY + 72 + tY + gY, 560);
       }
       ctx.restore();
-
       v14DrawPriceBox(88 + tX, infoY - 4, 280, 102, 18, d.price, d.oldPrice, {
         bg: '#785A40', priceFont: '900 32px "Cairo", sans-serif', priceColor: '#FFFFFF',
         oldFont: '500 17px "Cairo", sans-serif', oldColor: 'rgba(255,255,255,0.65)'
       });
-
       drawLuxSpecRow(infoY + 152 + tY + gY, d.promoArr, { color: '#3A3027', lineColor: 'rgba(38,33,29,0.18)', dotColor: '#785A40', margin: 88 });
       v14DrawFooterLine(W / 2 + tX, H - 46, d.website, d.phone, { color: '#6D5D4E', font: '600 17px "Plus Jakarta Sans", "Cairo", sans-serif' });
     },
-
     // L18: Light Portal — Midnight Indigo (Tall Illuminated Portal Behind Product)
     18() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       ctx.fillStyle = '#0B0E1E'; ctx.fillRect(0, 0, W, H);
-
       // Tall illuminated frosted-light architectural portal centered behind product
       const portW = 460, portX = (W - portW) / 2, portY = 128, portH = 560 + Math.round(dH * 0.56);
       ctx.save();
@@ -11242,12 +11010,9 @@ function createLuxProduct20Engine(deps) {
       ctx.shadowColor = 'transparent';
       ctx.strokeStyle = 'rgba(199,210,254,0.42)'; ctx.lineWidth = 1.6; ctx.stroke();
       ctx.restore();
-
       v14DrawStoreMark(W / 2, 68, 'center', d.store, d.brandTag, '#EEF2FF', '#818CF8', '800 25px "Plus Jakarta Sans", "Cairo", sans-serif', true, 600);
       if (d.badge) v14DrawBadge(W - 68, 68, d.badge, 'right', { bg: 'rgba(129,140,248,0.18)', border: 'rgba(165,180,252,0.55)', color: '#E0E7FF', font: '700 16px "Cairo", sans-serif', h: 36 });
-
       v14DrawProduct(210, portY + 46, W - 420, portH - 80, { pad: 0.90, shadowRGB: '0,0,0', shadowAlpha: 0.50 });
-
       ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = v14Font('900 48px "Cairo", "Plus Jakarta Sans", sans-serif', 'title');
       ctx.fillStyle = '#FFFFFF';
@@ -11258,7 +11023,6 @@ function createLuxProduct20Engine(deps) {
         ctx.fillText(d.subtitle, W / 2 + tX, portY + portH + 108 + tY + gY, 860);
       }
       ctx.restore();
-
       drawLuxSpecRow(portY + portH + 166 + tY + gY, d.promoArr, { color: '#E0E7FF', lineColor: 'rgba(165,180,252,0.28)', dotColor: '#818CF8' });
       v14DrawPriceCapsule(W / 2 + tX, portY + portH + 252 + Math.round(dH * 0.2), 390, 66, d.price, d.oldPrice, {
         bg: '#FFFFFF', priceFont: '900 32px "Cairo", sans-serif', priceColor: '#0B0E1E',
@@ -11266,14 +11030,11 @@ function createLuxProduct20Engine(deps) {
       });
       v14DrawFooterLine(W / 2 + tX, H - 44, d.website, d.phone, { color: '#94A3B8', font: '600 17px "Plus Jakarta Sans", "Cairo", sans-serif' });
     },
-
     // L19: Circular Medallion Showcase (Warm Pearl + Champagne Medallion + Accent Arc)
     19() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       ctx.fillStyle = '#F8F7F3'; ctx.fillRect(0, 0, W, H);
-
       v14DrawStoreMark(W / 2, 66, 'center', d.store, d.brandTag, '#1F2937', '#B48A5A', '800 25px "Plus Jakarta Sans", "Cairo", sans-serif', false, 600);
-
       ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = v14Font('900 46px "Cairo", "Plus Jakarta Sans", sans-serif', 'title');
       ctx.fillStyle = '#111827';
@@ -11284,7 +11045,6 @@ function createLuxProduct20Engine(deps) {
         ctx.fillText(d.subtitle, W / 2 + tX, 194 + tY + gY, 840);
       }
       ctx.restore();
-
       // Giant Champagne Circular Medallion framing the product
       const cy = 478 + Math.round(dH * 0.42);
       ctx.save();
@@ -11297,10 +11057,8 @@ function createLuxProduct20Engine(deps) {
       ctx.beginPath(); ctx.arc(W / 2, cy, 264, -Math.PI * 0.28, Math.PI * 0.28); ctx.stroke();
       ctx.beginPath(); ctx.arc(W / 2, cy, 264, Math.PI * 0.72, Math.PI * 1.28); ctx.stroke();
       ctx.restore();
-
       if (d.badge) v14DrawBadge(W - 110, cy - 200, d.badge, 'right', { bg: '#111827', color: '#F5E6D3', font: '700 16px "Cairo", sans-serif', h: 36 });
       v14DrawProduct(220, cy - 224, W - 440, 448, { pad: 0.90, shadowRGB: '31,41,55', shadowAlpha: 0.22 });
-
       drawLuxSpecRow(788 + dH * 0.70 + tY + gY, d.promoArr, { color: '#374151', lineColor: 'rgba(180,138,90,0.34)', dotColor: '#B48A5A' });
       v14DrawPriceCapsule(W / 2 + tX, 892 + dH * 0.82, 390, 68, d.price, d.oldPrice, {
         bg: '#111827', border: '#B48A5A', priceFont: '900 32px "Cairo", sans-serif', priceColor: '#FFFFFF',
@@ -11308,12 +11066,10 @@ function createLuxProduct20Engine(deps) {
       });
       v14DrawFooterLine(W / 2 + tX, H - 50, d.website, d.phone, { color: '#6B7280', font: '600 17px "Plus Jakarta Sans", "Cairo", sans-serif' });
     },
-
     // L20: Flagship Penthouse Edition (Charcoal Museum Outer Frame + Sunlit Cream Inner Canvas)
     20() {
       const d = getLiveData(), dH = H - 1080, tX = v14OffX(), tY = v14OffY(), gY = v14Gap();
       ctx.fillStyle = '#151619'; ctx.fillRect(0, 0, W, H);
-
       // Inset Sunlit Alabaster Museum Canvas
       const m = 42;
       ctx.save();
@@ -11325,12 +11081,9 @@ function createLuxProduct20Engine(deps) {
       ctx.shadowColor = 'transparent';
       ctx.strokeStyle = 'rgba(196,158,92,0.55)'; ctx.lineWidth = 1.6; ctx.stroke();
       ctx.restore();
-
       drawCornerPins(m + 18, m + 18, W - (m + 18) * 2, H - (m + 18) * 2, 22, '#C49E5C', 2);
-
       v14DrawStoreMark(W / 2, 96, 'center', d.store, d.brandTag, '#151619', '#C49E5C', '800 25px "Plus Jakarta Sans", "Cairo", sans-serif', false, 560);
       if (d.badge) v14DrawBadge(W - 88, 96, d.badge, 'right', { bg: '#151619', color: '#E8CFA0', font: '700 16px "Cairo", sans-serif', h: 36 });
-
       ctx.save(); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = v14Font('900 46px "Cairo", "Plus Jakarta Sans", sans-serif', 'title');
       ctx.fillStyle = '#151619';
@@ -11341,9 +11094,7 @@ function createLuxProduct20Engine(deps) {
         ctx.fillText(d.subtitle, W / 2 + tX, 226 + tY + gY, 800);
       }
       ctx.restore();
-
       v14DrawProduct(190, 256, W - 380, 456 + dH * 0.58, { pad: 0.90, shadowRGB: '21,22,25', shadowAlpha: 0.26 });
-
       drawLuxSpecRow(758 + dH * 0.68 + tY + gY, d.promoArr, { color: '#2E2822', lineColor: 'rgba(196,158,92,0.38)', dotColor: '#C49E5C', margin: 98 });
       v14DrawPriceCapsule(W / 2 + tX, 864 + dH * 0.78, 400, 68, d.price, d.oldPrice, {
         bg: '#151619', border: '#C49E5C', priceFont: '900 32px "Cairo", sans-serif', priceColor: '#F5E4C3',
@@ -11352,14 +11103,12 @@ function createLuxProduct20Engine(deps) {
       v14DrawFooterLine(W / 2 + tX, H - 84, d.website, d.phone, { color: '#6B6257', font: '600 17px "Plus Jakarta Sans", "Cairo", sans-serif' });
     }
   };
-
   return function(idx, w, h) {
     W = w; H = h;
     const fn = MODELS[idx];
     if (fn) fn();
   };
 }
-
   const _v14NewDeps = {
     ctx, getLiveData, v14DrawProduct, v14DrawStoreMark,
     v14Font, v14FontPx, v14OffX, v14OffY, v14Gap,
@@ -12178,7 +11927,7 @@ function createLuxProduct20Engine(deps) {
     /* === [MOD-12.3 START] Embedded VELOQ Support & Help Modal Script === */
 /* === [MOD-3.3 START] Developer WhatsApp set to @mrat9 === */
     const VELOQ_SUPPORT_CONFIG = {
-      appVersion: 'v13.9',
+      appVersion: 'v14.5',
       fields: [
         {
           id: 'whatsapp',
@@ -12926,7 +12675,7 @@ function createLuxProduct20Engine(deps) {
     /* === [MOD-13.6 END] === */
     /* === [MOD-13.8 START] First-Run Notifications, Broadcast Receiver & Android In-App Update === */
     (function initMod138() {
-      const KADRO_APP_VERSION = '14.3';
+      const KADRO_APP_VERSION = '14.5';
       const LS_NOTIF_PROMPTED = 'kadro_notif_prompted_v1';
       const LS_LAST_NOTIF_ID = 'kadro_last_notif_id_v1';
       const SS_UPD_DISMISSED_VER = 'kadro_upd_dismissed_ver_v1';
